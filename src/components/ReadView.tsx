@@ -7,6 +7,7 @@ import {
   Grid2x2,
   List,
   Printer,
+  Search,
   Share2,
   Square,
   Volume2,
@@ -17,6 +18,7 @@ import type {
   AudioLang,
   BookMeta,
   HighlightColor,
+  RecentRead,
   SectionId,
   TanachMeta,
   Verse,
@@ -26,6 +28,7 @@ import type {
 import { GROUP_HEBREW, GROUP_NAME, shortOf, stripNiqqud } from '../data/glossary';
 import { chapKey } from '../data/tanachStore';
 import { VerseCard } from './VerseCard';
+import { QuickJumpModal } from './QuickJumpModal';
 
 interface ReadViewProps {
   meta: TanachMeta | null;
@@ -41,6 +44,7 @@ interface ReadViewProps {
   highlights: Record<string, HighlightColor>;
   notes: Record<string, VerseNote>;
   progress: Record<string, string>;
+  recentReads: RecentRead[];
   audioPlaying: boolean;
   speakingVerse: number | null;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
@@ -71,6 +75,7 @@ export function ReadView({
   highlights,
   notes,
   progress,
+  recentReads,
   audioPlaying,
   speakingVerse,
   onUpdateSettings,
@@ -90,13 +95,27 @@ export function ReadView({
   const [tocTab, setTocTab] = useState<'books' | 'chapters'>('books');
   const [tocSectionFilter, setTocSectionFilter] = useState<SectionId | ''>('');
   const [tocFilter, setTocFilter] = useState('');
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const sheetDragStartY = useRef<number | null>(null);
 
+  const isMac = useMemo(
+    () =>
+      typeof navigator !== 'undefined' &&
+      /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent),
+    []
+  );
+
   const openToc = (initialTab: 'books' | 'chapters') => {
+    setQuickJumpOpen(false);
     setTocTab(initialTab);
     setTocOpen(true);
+  };
+
+  const openQuickJump = () => {
+    setTocOpen(false);
+    setQuickJumpOpen(true);
   };
 
   const currentBook = useMemo(() => {
@@ -104,9 +123,20 @@ export function ReadView({
     return meta.books.find((b) => b.name === bookName) || meta.books[0] || null;
   }, [meta, bookName]);
 
-  // Keyboard ArrowLeft / ArrowRight for chapter navigation
+  // Keyboard shortcuts: Cmd+K / Ctrl+K for Quick Jump, ArrowLeft/Right for chapter nav
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
+        ev.preventDefault();
+        setTocOpen(false);
+        setQuickJumpOpen((prev) => !prev);
+        return;
+      }
+      if (ev.key === 'Escape' && tocOpen) {
+        setTocOpen(false);
+        return;
+      }
+      if (quickJumpOpen || tocOpen) return;
       const target = ev.target as HTMLElement | null;
       if (target?.matches('input, select, textarea')) return;
       if (!currentBook) return;
@@ -118,7 +148,7 @@ export function ReadView({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [currentBook, chapter, onOpenChapter]);
+  }, [currentBook, chapter, onOpenChapter, quickJumpOpen, tocOpen]);
 
   // Scroll to target verse (e.g., from cross-ref, bookmark, or parasha)
   useEffect(() => {
@@ -242,6 +272,15 @@ export function ReadView({
         <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pt-0.5">
           <button
             type="button"
+            onClick={openQuickJump}
+            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold whitespace-nowrap text-[#1C1915] transition-transform active:scale-95 dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC]"
+          >
+            <Search className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" />
+            <span>Quick jump</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => openToc('books')}
             className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold whitespace-nowrap text-[#1C1915] transition-transform active:scale-95 dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC]"
           >
@@ -330,10 +369,23 @@ export function ReadView({
             type="button"
             onClick={() => openToc('books')}
             aria-label="Open table of contents"
-            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold text-[#1C1915] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold whitespace-nowrap text-[#1C1915] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
           >
             <List className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" />
             <span>Books</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openQuickJump}
+            aria-label="Quick jump to book and chapter"
+            className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold whitespace-nowrap text-[#1C1915] transition-colors hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+          >
+            <Search className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" />
+            <span>Quick jump</span>
+            <kbd className="font-mono text-[11px] font-medium text-[#645D52] dark:text-[#A99F8C]">
+              {isMac ? '⌘K' : 'Ctrl K'}
+            </kbd>
           </button>
 
           <select
@@ -413,7 +465,7 @@ export function ReadView({
       </section>
 
       {/* First-Time Reader Tip Banner */}
-      {!settings.readerTipDismissed && (
+      {!settings.readerTipDismissed && !settings.focusMode && (
         <div className="no-print flex items-center justify-between gap-3 rounded-2xl border border-[#E6E1D6] bg-[#F4EFE4] px-4 py-3 text-xs text-[#464037] dark:border-[#332E24] dark:bg-[#211C15] dark:text-[#CFC6B4]">
           <p>
             Tip: Long-press any verse to highlight it in color, tap any{' '}
@@ -811,6 +863,17 @@ export function ReadView({
           </div>
         </div>
       )}
+
+      {/* Quick Jump Command Palette (Cmd+K / Ctrl+K) */}
+      <QuickJumpModal
+        open={quickJumpOpen}
+        books={meta.books}
+        currentBook={currentBook}
+        currentChapter={chapter}
+        recentReads={recentReads}
+        onClose={() => setQuickJumpOpen(false)}
+        onJump={onOpenChapter}
+      />
     </div>
   );
 }

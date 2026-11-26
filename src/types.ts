@@ -47,6 +47,7 @@ export interface AppSettings {
   translit: boolean;
   easyRead: boolean;
   simpleMode: boolean;
+  focusMode: boolean;
   israelSchedule: boolean;
   audioLang: AudioLang;
   onboarded: boolean;

@@ -36,6 +36,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   translit: false,
   easyRead: false,
   simpleMode: false,
+  focusMode: false,
   israelSchedule: false,
   audioLang: 'en',
   onboarded: false,
@@ -78,6 +79,7 @@ function loadInitialSettings(): AppSettings {
   const translit = readStore('tanakh.translit') === '1';
   const easyRead = readStore('tanakh.easy') === '1';
   const simpleMode = readStore('tanakh.simple') === '1';
+  const focusMode = readStore('tanakh.focus') === '1';
   const israelSchedule = readStore('tanakh.israel') === '1';
   const al = readStore('tanakh.adiol');
   const audioLang: AudioLang = al === 'he' || al === 'both' || al === 'en' ? al : 'en';
@@ -92,6 +94,7 @@ function loadInitialSettings(): AppSettings {
     translit,
     easyRead,
     simpleMode,
+    focusMode,
     israelSchedule,
     audioLang,
     onboarded,
@@ -285,6 +288,7 @@ export function useTanachApp() {
       writeStore('tanakh.translit', next.translit ? '1' : '0');
       writeStore('tanakh.easy', next.easyRead ? '1' : '0');
       writeStore('tanakh.simple', next.simpleMode ? '1' : '0');
+      writeStore('tanakh.focus', next.focusMode ? '1' : '0');
       writeStore('tanakh.israel', next.israelSchedule ? '1' : '0');
       writeStore('tanakh.adiol', next.audioLang);
       writeStore('tanakh.onboarded', next.onboarded ? '1' : '0');

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#7A5622"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#D4AD63" stroke-opacity="0.35" stroke-width="6"/>
+  <!-- Open book emblem -->
+  <g transform="translate(96, 126)" fill="none" stroke="#FAF8F3" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 44 C132 22, 82 14, 24 22 L24 218 C82 210, 132 218, 160 242 C188 218, 238 210, 296 218 L296 22 C238 14, 188 22, 160 44 Z" fill="#FAF8F3" fill-opacity="0.12"/>
+    <line x1="160" y1="44" x2="160" y2="242"/>
+    <line x1="62" y1="86" x2="124" y2="86" stroke="#D4AD63" stroke-width="14"/>
+    <line x1="62" y1="126" x2="124" y2="126" stroke="#FAF8F3" stroke-opacity="0.75" stroke-width="12"/>
+    <line x1="62" y1="164" x2="112" y2="164" stroke="#FAF8F3" stroke-opacity="0.6" stroke-width="12"/>
+    <line x1="196" y1="86" x2="258" y2="86" stroke="#D4AD63" stroke-width="14"/>
+    <line x1="196" y1="126" x2="258" y2="126" stroke="#FAF8F3" stroke-opacity="0.75" stroke-width="12"/>
+    <line x1="208" y1="164" x2="258" y2="164" stroke="#FAF8F3" stroke-opacity="0.6" stroke-width="12"/>
+  </g>
+</svg>

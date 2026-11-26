@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Minimize2, SlidersHorizontal } from 'lucide-react';
 import type { BookMeta, Verse } from './types';
 import { findBook, shortOf } from './data/glossary';
 import { exportVerseAsPng } from './data/tanachStore';
 import { useTanachApp } from './hooks/useTanachApp';
+import { useOfflinePWA } from './hooks/useOfflinePWA';
 import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
 import { SearchView } from './components/SearchView';
@@ -13,10 +14,13 @@ import { ProgressView } from './components/ProgressView';
 import { SettingsSheet } from './components/SettingsSheet';
 import { GlossaryModal } from './components/GlossaryModal';
 import { OnboardingTour } from './components/OnboardingTour';
+import { OfflineBanner, OfflineSheet } from './components/OfflineSheet';
 
 export default function App() {
   const app = useTanachApp();
+  const pwa = useOfflinePWA(app.meta?.books.length || 39);
   const [showToTop, setShowToTop] = useState(false);
+  const [offlineOpen, setOfflineOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setShowToTop(window.scrollY > 550);
@@ -74,18 +78,34 @@ export default function App() {
     activeReadBook ? shortOf(activeReadBook) : app.readBookName.split(' (')[0]
   } ${app.readChapter}`;
 
+  const isFocusReading = app.view === 'read' && app.settings.focusMode;
+
   return (
     <div className="min-h-screen overflow-x-clip bg-[#FAF8F3] text-[#1C1915] transition-colors dark:bg-[#14120E] dark:text-[#EFE9DC]">
-      <TopBar
-        view={app.view}
-        savedCount={savedCount}
-        mobileContextTitle={mobileContextTitle}
-        onSelectTab={app.switchTab}
-        onOpenSettings={() => app.setSettingsOpen(true)}
-        onOpenTour={() => app.setTourOpen(true)}
-      />
+      {!isFocusReading && (
+        <>
+          <TopBar
+            view={app.view}
+            savedCount={savedCount}
+            mobileContextTitle={mobileContextTitle}
+            isOfflineReady={pwa.isFullyCached}
+            onSelectTab={app.switchTab}
+            onOpenSettings={() => app.setSettingsOpen(true)}
+            onOpenTour={() => app.setTourOpen(true)}
+            onOpenOffline={() => setOfflineOpen(true)}
+          />
 
-      <main className="mx-auto max-w-6xl px-3.5 pt-4 pb-28 sm:px-4 sm:pt-5 md:px-6 md:pt-7 md:pb-14">
+          <OfflineBanner isOnline={pwa.isOnline} isFullyCached={pwa.isFullyCached} />
+        </>
+      )}
+
+      <main
+        className={`mx-auto px-3.5 sm:px-4 md:px-6 ${
+          isFocusReading
+            ? 'max-w-4xl pt-5 pb-20 md:pt-8 md:pb-16'
+            : 'max-w-6xl pt-4 pb-28 sm:pt-5 md:pt-7 md:pb-14'
+        }`}
+      >
         {app.metaError ? (
           <div className="rounded-2xl border border-[#A33333]/30 bg-white p-6 text-center dark:bg-[#1D1A14]">
             <p className="font-display text-lg font-semibold text-[#A33333] dark:text-[#E08080]">
@@ -138,6 +158,7 @@ export default function App() {
                 highlights={app.highlights}
                 notes={app.notes}
                 progress={app.progress}
+                recentReads={app.recentReads}
                 audioPlaying={app.audioPlaying}
                 speakingVerse={app.speakingVerse}
                 onUpdateSettings={app.updateSettings}
@@ -208,11 +229,40 @@ export default function App() {
         </footer>
       </main>
 
-      <BottomNav
-        view={app.view}
-        savedCount={savedCount}
-        onSelectTab={app.switchTab}
-      />
+      {!isFocusReading && (
+        <BottomNav
+          view={app.view}
+          savedCount={savedCount}
+          onSelectTab={app.switchTab}
+        />
+      )}
+
+      {/* Compact Focus Mode Controls (exit focus or open Display settings) */}
+      {isFocusReading && (
+        <div className="no-print fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-4 z-30 flex items-center gap-1.5 md:bottom-6">
+          <button
+            type="button"
+            onClick={() => {
+              app.updateSettings({ focusMode: false });
+              app.showToast('Focus Mode off');
+            }}
+            aria-label="Exit Focus Mode"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#E6E1D6] bg-white/92 px-3.5 text-xs font-semibold whitespace-nowrap text-[#1C1915] shadow-md backdrop-blur-md transition-all hover:border-[#7A5622] active:scale-95 dark:border-[#332E24] dark:bg-[#1D1A14]/92 dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+          >
+            <Minimize2 className="h-3.5 w-3.5 text-[#7A5622] dark:text-[#D4AD63]" aria-hidden="true" />
+            <span>Exit focus</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => app.setSettingsOpen(true)}
+            aria-label="Reading and display settings"
+            title="Reading & display settings"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#E6E1D6] bg-white/92 text-[#1C1915] shadow-md backdrop-blur-md transition-all hover:border-[#7A5622] active:scale-95 dark:border-[#332E24] dark:bg-[#1D1A14]/92 dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+          >
+            <SlidersHorizontal className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {/* Back to top floating button (positioned cleanly above BottomNav on mobile) */}
       {showToTop && (
@@ -220,7 +270,11 @@ export default function App() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to top"
-          className="no-print fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-20 flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E1D6] bg-white text-[#1C1915] shadow-md transition-transform hover:scale-105 active:scale-95 md:bottom-6 dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC]"
+          className={`no-print fixed right-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E1D6] bg-white text-[#1C1915] shadow-md transition-transform hover:scale-105 active:scale-95 md:bottom-6 dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] ${
+            isFocusReading
+              ? 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]'
+              : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]'
+          }`}
         >
           <ArrowUp className="h-4 w-4" />
         </button>
@@ -231,7 +285,11 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print pointer-events-none fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1C1915] px-4 py-2 text-xs font-medium whitespace-nowrap text-[#FAF8F3] shadow-lg md:bottom-6 dark:bg-[#EFE9DC] dark:text-[#14120E]"
+          className={`no-print pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1C1915] px-4 py-2 text-xs font-medium whitespace-nowrap text-[#FAF8F3] shadow-lg md:bottom-6 dark:bg-[#EFE9DC] dark:text-[#14120E] ${
+            isFocusReading
+              ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]'
+              : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]'
+          }`}
         >
           {app.toastMsg}
         </div>
@@ -240,9 +298,18 @@ export default function App() {
       <SettingsSheet
         open={app.settingsOpen}
         settings={app.settings}
+        isOfflineReady={pwa.isFullyCached}
         onClose={() => app.setSettingsOpen(false)}
         onUpdateSettings={app.updateSettings}
         onOpenTour={() => app.setTourOpen(true)}
+        onOpenOffline={() => setOfflineOpen(true)}
+      />
+
+      <OfflineSheet
+        open={offlineOpen}
+        pwa={pwa}
+        onClose={() => setOfflineOpen(false)}
+        onShowToast={app.showToast}
       />
 
       <GlossaryModal
@@ -253,11 +320,13 @@ export default function App() {
       <OnboardingTour
         open={app.tourOpen}
         settings={app.settings}
+        pwa={pwa}
         onUpdateSettings={app.updateSettings}
         onClose={() => app.setTourOpen(false)}
         onOpenChapter={app.openChapter}
         onStartPlan={app.startPlan}
         onSelectTab={app.switchTab}
+        onOpenOffline={() => setOfflineOpen(true)}
       />
     </div>
   );

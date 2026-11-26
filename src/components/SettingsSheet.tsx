@@ -1,13 +1,24 @@
 import { useRef } from 'react';
-import { Compass, Minus, Moon, Plus, Sun, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  Compass,
+  Download,
+  Minus,
+  Moon,
+  Plus,
+  Sun,
+  X,
+} from 'lucide-react';
 import type { AppSettings, FontFamilyId } from '../types';
 
 interface SettingsSheetProps {
   open: boolean;
   settings: AppSettings;
+  isOfflineReady: boolean;
   onClose: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onOpenTour: () => void;
+  onOpenOffline: () => void;
 }
 
 const FONT_OPTIONS: { id: FontFamilyId; label: string }[] = [
@@ -20,9 +31,11 @@ const FONT_OPTIONS: { id: FontFamilyId; label: string }[] = [
 export function SettingsSheet({
   open,
   settings,
+  isOfflineReady,
   onClose,
   onUpdateSettings,
   onOpenTour,
+  onOpenOffline,
 }: SettingsSheetProps) {
   const dragStartY = useRef<number | null>(null);
 
@@ -164,6 +177,12 @@ export function SettingsSheet({
           {/* Study & Readability Toggles */}
           <div className="divide-y divide-[#F0ECE2] rounded-2xl border border-[#E6E1D6] bg-white px-4 dark:divide-[#2B261D] dark:border-[#332E24] dark:bg-[#1D1A14]">
             <ToggleRow
+              title="Focus Mode"
+              subtitle="Hide top bar & bottom navigation while reading"
+              checked={settings.focusMode}
+              onChange={(val) => onUpdateSettings({ focusMode: val })}
+            />
+            <ToggleRow
               title="Simple Mode"
               subtitle="Larger text, hides Rashi & cross-references"
               checked={settings.simpleMode}
@@ -200,18 +219,41 @@ export function SettingsSheet({
             />
           </div>
 
-          {/* Guided Tutorial Relaunch */}
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onOpenTour();
-            }}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-[#E6E1D6] bg-white px-4 text-sm font-semibold text-[#7A5622] transition-colors hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#D4AD63] dark:hover:border-[#D4AD63]"
-          >
-            <Compass className="h-4 w-4" />
-            <span>Replay First-Time Guided Tour</span>
-          </button>
+          {/* Offline Access & Interactive Tutorial */}
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenOffline();
+              }}
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#7A5622] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#644519] dark:bg-[#D4AD63] dark:text-[#19140A] dark:hover:bg-[#E0BE7B]"
+            >
+              {isOfflineReady ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Offline Access · All 39 Books Saved</span>
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4" />
+                  <span>Save Webapp Offline &amp; Install</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenTour();
+              }}
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-[#E6E1D6] bg-white px-4 text-sm font-semibold text-[#7A5622] transition-colors hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#D4AD63] dark:hover:border-[#D4AD63]"
+            >
+              <Compass className="h-4 w-4" />
+              <span>Open Interactive Tutorial</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

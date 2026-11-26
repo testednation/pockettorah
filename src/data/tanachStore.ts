@@ -30,21 +30,49 @@ const bookPromises = new Map<number, Promise<Verse[]>>();
 const bookCache = new Map<number, Verse[]>();
 const searchPromises = new Map<SectionId, Promise<SearchRecord[]>>();
 
+const OFFLINE_CACHE_NAME = 'tanach-offline-pack-v1';
+
+async function fetchDataJson<T>(url: string, errorLabel: string): Promise<T> {
+  if (typeof window !== 'undefined' && 'caches' in window) {
+    try {
+      const cache = await caches.open(OFFLINE_CACHE_NAME);
+      const cached = await cache.match(url);
+      if (cached) {
+        return (await cached.json()) as T;
+      }
+    } catch {
+      // fall through to network fetch
+    }
+  }
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(errorLabel);
+  if (typeof window !== 'undefined' && 'caches' in window) {
+    try {
+      const cache = await caches.open(OFFLINE_CACHE_NAME);
+      cache.put(url, res.clone()).catch(() => {});
+    } catch {
+      // ignore cache write errors
+    }
+  }
+  return (await res.json()) as T;
+}
+
 export function loadMeta(): Promise<TanachMeta> {
   if (!metaPromise) {
-    metaPromise = fetch('/data/meta.json').then((r) => {
-      if (!r.ok) throw new Error('Failed to load Tanach metadata');
-      return r.json();
-    });
+    metaPromise = fetchDataJson<TanachMeta>(
+      '/data/meta.json',
+      'Failed to load Tanach metadata'
+    );
   }
   return metaPromise;
 }
 
 export function loadXrefs(): Promise<XrefMap> {
   if (!xrefsPromise) {
-    xrefsPromise = fetch('/data/xrefs.json')
-      .then((r) => (r.ok ? r.json() : {}))
-      .catch(() => ({}));
+    xrefsPromise = fetchDataJson<XrefMap>(
+      '/data/xrefs.json',
+      'Failed to load cross-references'
+    ).catch(() => ({}));
   }
   return xrefsPromise;
 }
@@ -54,24 +82,22 @@ export function loadBookVerses(bi: number): Promise<Verse[]> {
   if (cached) return Promise.resolve(cached);
   let p = bookPromises.get(bi);
   if (!p) {
-    p = fetch(`/data/books/${bi}.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`Failed to load book ${bi}`);
-        return r.json() as Promise<RawBookRow[]>;
-      })
-      .then((rows) => {
-        const verses: Verse[] = rows.map((row) => ({
-          bi,
-          ch: row[0],
-          vs: row[1],
-          en: row[2] || '',
-          he: row[3] || '',
-          re: row[4] || '',
-          rh: row[5] || '',
-        }));
-        bookCache.set(bi, verses);
-        return verses;
-      });
+    p = fetchDataJson<RawBookRow[]>(
+      `/data/books/${bi}.json`,
+      `Failed to load book ${bi}`
+    ).then((rows) => {
+      const verses: Verse[] = rows.map((row) => ({
+        bi,
+        ch: row[0],
+        vs: row[1],
+        en: row[2] || '',
+        he: row[3] || '',
+        re: row[4] || '',
+        rh: row[5] || '',
+      }));
+      bookCache.set(bi, verses);
+      return verses;
+    });
     bookPromises.set(bi, p);
   }
   return p;
@@ -94,21 +120,19 @@ export async function loadVerseByKey(
 function loadSearchSection(sec: SectionId): Promise<SearchRecord[]> {
   let p = searchPromises.get(sec);
   if (!p) {
-    p = fetch(`/data/search-${sec}.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`Failed to load ${sec} search index`);
-        return r.json() as Promise<RawSearchRow[]>;
-      })
-      .then((rows) =>
-        rows.map((r) => ({
-          bi: r[0],
-          ch: r[1],
-          vs: r[2],
-          en: r[3] || '',
-          he: r[4] || '',
-          hay: normalizeSearchText((r[3] || '') + ' ' + (r[4] || '')),
-        }))
-      );
+    p = fetchDataJson<RawSearchRow[]>(
+      `/data/search-${sec}.json`,
+      `Failed to load ${sec} search index`
+    ).then((rows) =>
+      rows.map((r) => ({
+        bi: r[0],
+        ch: r[1],
+        vs: r[2],
+        en: r[3] || '',
+        he: r[4] || '',
+        hay: normalizeSearchText((r[3] || '') + ' ' + (r[4] || '')),
+      }))
+    );
     searchPromises.set(sec, p);
   }
   return p;
