@@ -34,12 +34,14 @@ const DEFAULT_SETTINGS: AppSettings = {
   fontScale: 1,
   fontFamily: 'serif',
   translit: false,
+  cantillation: true,
   easyRead: false,
   simpleMode: false,
   focusMode: false,
   israelSchedule: false,
   audioLang: 'en',
   onboarded: false,
+  introDismissed: false,
   readerTipDismissed: false,
 };
 
@@ -77,6 +79,7 @@ function loadInitialSettings(): AppSettings {
   const fontFamily =
     ff === 'sans' || ff === 'serif' || ff === 'hebrew' || ff === 'mono' ? ff : 'serif';
   const translit = readStore('tanakh.translit') === '1';
+  const cantillation = readStore('tanakh.cantillation') !== '0';
   const easyRead = readStore('tanakh.easy') === '1';
   const simpleMode = readStore('tanakh.simple') === '1';
   const focusMode = readStore('tanakh.focus') === '1';
@@ -84,6 +87,7 @@ function loadInitialSettings(): AppSettings {
   const al = readStore('tanakh.adiol');
   const audioLang: AudioLang = al === 'he' || al === 'both' || al === 'en' ? al : 'en';
   const onboarded = readStore('tanakh.onboarded') === '1';
+  const introDismissed = readStore('tanakh.introDismissed') === '1';
   const readerTipDismissed = readStore('tanakh.readerTip') === '1';
 
   return {
@@ -92,12 +96,14 @@ function loadInitialSettings(): AppSettings {
     fontScale,
     fontFamily,
     translit,
+    cantillation,
     easyRead,
     simpleMode,
     focusMode,
     israelSchedule,
     audioLang,
     onboarded,
+    introDismissed,
     readerTipDismissed,
   };
 }
@@ -253,7 +259,7 @@ export function useTanachApp() {
   const [toastMsg, setToastMsg] = useState<string>('');
   const [glossaryTerm, setGlossaryTerm] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
-  const [tourOpen, setTourOpen] = useState<boolean>(() => !loadInitialSettings().onboarded);
+  const [tourOpen, setTourOpen] = useState<boolean>(false);
 
   // Audio state
   const [audioPlaying, setAudioPlaying] = useState<boolean>(false);
@@ -286,12 +292,14 @@ export function useTanachApp() {
       writeStore('tanakh.font', String(next.fontScale));
       writeStore('tanakh.fontface', next.fontFamily);
       writeStore('tanakh.translit', next.translit ? '1' : '0');
+      writeStore('tanakh.cantillation', next.cantillation ? '1' : '0');
       writeStore('tanakh.easy', next.easyRead ? '1' : '0');
       writeStore('tanakh.simple', next.simpleMode ? '1' : '0');
       writeStore('tanakh.focus', next.focusMode ? '1' : '0');
       writeStore('tanakh.israel', next.israelSchedule ? '1' : '0');
       writeStore('tanakh.adiol', next.audioLang);
       writeStore('tanakh.onboarded', next.onboarded ? '1' : '0');
+      writeStore('tanakh.introDismissed', next.introDismissed ? '1' : '0');
       writeStore('tanakh.readerTip', next.readerTipDismissed ? '1' : '0');
       return next;
     });

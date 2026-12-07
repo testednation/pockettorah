@@ -202,10 +202,22 @@ export function SettingsSheet({
               onChange={(val) => onUpdateSettings({ translit: val })}
             />
             <ToggleRow
+              title="Cantillation Marks · טעמים"
+              subtitle="Show traditional Biblical chanting marks on Hebrew"
+              checked={settings.cantillation}
+              onChange={(val) => onUpdateSettings({ cantillation: val })}
+            />
+            <ToggleRow
               title="Easy Read"
               subtitle="Break long verses into short bulleted clauses"
               checked={settings.easyRead}
               onChange={(val) => onUpdateSettings({ easyRead: val })}
+            />
+            <ToggleRow
+              title="Beginner Welcome Guide"
+              subtitle="Show the 3-part Tanach intro banner on the home screen"
+              checked={!settings.introDismissed}
+              onChange={(val) => onUpdateSettings({ introDismissed: !val })}
             />
             <ToggleRow
               title="Israel Parasha Schedule"

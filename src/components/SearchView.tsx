@@ -23,7 +23,13 @@ import type {
   VerseNote,
   XrefMap,
 } from '../types';
-import { GROUP_HEBREW, GROUP_NAME, findBook, shortOf } from '../data/glossary';
+import {
+  GROUP_HEBREW,
+  GROUP_NAME,
+  findBook,
+  shortOf,
+  stripCantillation,
+} from '../data/glossary';
 import {
   EXAMPLE_SEARCHES,
   PARSHA,
@@ -37,6 +43,7 @@ import {
   getDailyInsight,
   searchTanach,
 } from '../data/tanachStore';
+import { BeginnerIntro } from './BeginnerIntro';
 import { VerseCard } from './VerseCard';
 
 interface SearchViewProps {
@@ -61,6 +68,8 @@ interface SearchViewProps {
   onShareImage: (book: BookMeta, verse: Verse) => void;
   onOpenChapter: (bookName: string, ch: number, vs?: number) => void;
   onSelectGlossaryTerm: (term: string) => void;
+  onOpenTour: () => void;
+  onShowToast?: (msg: string) => void;
 }
 
 function formatRelativeTime(timestamp: number): string {
@@ -100,6 +109,8 @@ export function SearchView({
   onShareImage,
   onOpenChapter,
   onSelectGlossaryTerm,
+  onOpenTour,
+  onShowToast,
 }: SearchViewProps) {
   const [query, setQuery] = useState('');
   const [sectionFilter, setSectionFilter] = useState<SectionId | ''>('');
@@ -263,6 +274,17 @@ export function SearchView({
 
   return (
     <div className="space-y-6">
+      {/* Beginner Welcome Intro on arrival (dismissible, re-openable in Display settings) */}
+      {!hasQuery && !settings.introDismissed && (
+        <BeginnerIntro
+          settings={settings}
+          onUpdateSettings={onUpdateSettings}
+          onOpenChapter={onOpenChapter}
+          onOpenTour={onOpenTour}
+          onShowToast={onShowToast}
+        />
+      )}
+
       {/* Search Box & Filters */}
       <section aria-label="Search the Tanach" className="space-y-3">
         <div className="relative">
@@ -913,9 +935,11 @@ export function SearchView({
                   <p
                     lang="he"
                     dir="rtl"
-                    className="font-hebrew text-right text-lg leading-relaxed text-[#464037] dark:text-[#D8CFC0]"
+                    className="font-hebrew text-right text-lg leading-loose text-[#464037] dark:text-[#D8CFC0]"
                   >
-                    {dailyInsight.verse.he}
+                    {settings.cantillation
+                      ? dailyInsight.verse.he
+                      : stripCantillation(dailyInsight.verse.he)}
                   </p>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E1D6] pt-3 dark:border-[#2E2920]">

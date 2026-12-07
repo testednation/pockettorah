@@ -45,12 +45,14 @@ export interface AppSettings {
   fontScale: number;
   fontFamily: FontFamilyId;
   translit: boolean;
+  cantillation: boolean;
   easyRead: boolean;
   simpleMode: boolean;
   focusMode: boolean;
   israelSchedule: boolean;
   audioLang: AudioLang;
   onboarded: boolean;
+  introDismissed: boolean;
   readerTipDismissed: boolean;
 }
 

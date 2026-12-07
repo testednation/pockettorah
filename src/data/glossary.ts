@@ -1,10 +1,15 @@
 import type { BookMeta, SectionId } from '../types';
 
 export const NIQQUD_REGEX = /[\u0591-\u05C7]/g;
+export const CANTILLATION_REGEX = /[\u0591-\u05AF\u05BD]/g;
 export const HEBREW_CHAR_REGEX = /[\u0590-\u05FF]/;
 
 export function stripNiqqud(s: string | undefined | null): string {
   return (s || '').replace(NIQQUD_REGEX, '');
+}
+
+export function stripCantillation(s: string | undefined | null): string {
+  return (s || '').replace(CANTILLATION_REGEX, '');
 }
 
 export function normalizeSearchText(s: string | undefined | null): string {

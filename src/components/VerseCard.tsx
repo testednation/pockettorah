@@ -27,6 +27,7 @@ import {
   escapeRegex,
   shortOf,
   splitEasyClauses,
+  stripCantillation,
   stripNiqqud,
   transliterateHebrew,
 } from '../data/glossary';
@@ -548,7 +549,11 @@ export function VerseCard({
           className="border-t border-dashed border-black/10 pt-3 md:border-t-0 md:pt-0 dark:border-white/10"
         >
           <p className="font-hebrew verse-scale-he text-right text-[#1C1915] dark:text-[#F5EFE2]">
-            {highlightText(verse.he, heTokens, true)}
+            {highlightText(
+              settings.cantillation ? verse.he : stripCantillation(verse.he),
+              heTokens,
+              true
+            )}
           </p>
           {settings.translit && verse.he && (
             <p

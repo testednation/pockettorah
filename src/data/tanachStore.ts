@@ -477,7 +477,7 @@ export function exportVerseAsPng(book: BookMeta, verse: Verse, onDone: (ok: bool
   const title = `${shortOf(book)} ${verse.ch}:${verse.vs}`;
   ctx.font = '38px Georgia, serif';
   const enLines = wrapLines(ctx, verse.en, W - 2 * M);
-  ctx.font = '42px "Frank Ruhl Libre", Georgia, serif';
+  ctx.font = '42px "Noto Serif Hebrew", Georgia, serif';
   const heLines = wrapLines(ctx, verse.he, W - 2 * M);
   const H = M * 2 + 76 + 34 + enLines.length * 56 + 34 + heLines.length * 64 + 96;
   c.width = W;
@@ -505,7 +505,7 @@ export function exportVerseAsPng(book: BookMeta, verse: Verse, onDone: (ok: bool
 
   y += 34;
   ctx.textAlign = 'right';
-  ctx.font = '42px "Frank Ruhl Libre", Georgia, serif';
+  ctx.font = '42px "Noto Serif Hebrew", Georgia, serif';
   for (const l of heLines) {
     y += 64;
     ctx.fillText(l, W - M, y);

@@ -6,7 +6,7 @@
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-serif: 'Source Serif 4', Georgia, serif;
-  --font-hebrew: 'Frank Ruhl Libre', 'Noto Serif Hebrew', 'Times New Roman', serif;
+  --font-hebrew: 'Noto Serif Hebrew', 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
@@ -45,6 +45,12 @@ html.dark body {
 
 .font-hebrew {
   font-family: var(--font-hebrew);
+  font-feature-settings: "kern" 1, "mark" 1, "mkmk" 1;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  letter-spacing: 0 !important;
+  font-synthesis: none;
+  unicode-bidi: isolate;
 }
 
 .font-reader-serif {
@@ -57,6 +63,8 @@ html.dark body {
 
 .font-reader-hebrew {
   font-family: var(--font-hebrew);
+  font-feature-settings: "kern" 1, "mark" 1, "mkmk" 1;
+  letter-spacing: 0 !important;
 }
 
 .font-reader-mono {
@@ -68,8 +76,9 @@ html.dark body {
 }
 
 .verse-scale-he {
-  font-size: calc(1.25rem * var(--font-scale));
-  line-height: 1.85;
+  font-size: calc(1.22rem * var(--font-scale));
+  line-height: 2;
+  word-spacing: 0.04em;
 }
 
 .pb-safe {

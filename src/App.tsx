@@ -140,6 +140,8 @@ export default function App() {
                 onShareImage={handleShareImage}
                 onOpenChapter={app.openChapter}
                 onSelectGlossaryTerm={app.setGlossaryTerm}
+                onOpenTour={() => app.setTourOpen(true)}
+                onShowToast={app.showToast}
               />
             )}
 
