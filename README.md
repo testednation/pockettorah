@@ -1,3 +1,5 @@
+<p align="left"><img src="public/pwa-512x512.png" width="96" alt="pockettorah icon"></p>
+
 # Pocket Tanach (pockettorah)
 
 A mobile-first Hebrew and English Tanach reader with Rashi commentary, the
@@ -30,3 +32,5 @@ npm run lint
 ```
 
 Built with React, TypeScript, Vite, and Tailwind CSS.
+
+**Mirrors:** [GitHub](https://github.com/testednation/pockettorah) · [GitLab](https://gitlab.com/ibay770/pockettorah) · [GitFlic](https://gitflic.ru/project/ibay770/pockettorah)
