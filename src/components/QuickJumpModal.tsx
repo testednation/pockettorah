@@ -153,7 +153,7 @@ export function QuickJumpModal({
       aria-label="Quick jump to book and chapter"
     >
       <div
-        className="animate-sheet-up pb-safe flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-3xl border border-[#E6E1D6] bg-[#FAF8F3] shadow-2xl sm:max-w-lg sm:rounded-2xl sm:pb-0 dark:border-[#332E24] dark:bg-[#14120E]"
+        className="animate-sheet-up pb-safe flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-3xl border border-line bg-canvas shadow-2xl sm:max-w-lg sm:rounded-2xl sm:pb-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile grab handle */}
@@ -169,13 +169,13 @@ export function QuickJumpModal({
             if (dy > 55) onClose();
           }}
         >
-          <div className="h-1.5 w-10 rounded-full bg-[#D8D1C3] dark:bg-[#3E382C]" />
+          <div className="h-1.5 w-10 rounded-full bg-line-strong" />
         </div>
 
         {/* Input row */}
-        <div className="flex items-center gap-2.5 border-b border-[#E6E1D6] bg-white px-4 py-3 dark:border-[#332E24] dark:bg-[#1D1A14]">
+        <div className="flex items-center gap-2.5 border-b border-line bg-surface px-4 py-3">
           <Search
-            className="h-4 w-4 shrink-0 text-[#7A5622] dark:text-[#D4AD63]"
+            className="h-4 w-4 shrink-0 text-accent"
             aria-hidden="true"
           />
           <input
@@ -189,7 +189,7 @@ export function QuickJumpModal({
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            className="h-9 min-w-0 flex-1 bg-transparent text-sm text-[#1C1915] placeholder:text-[#8C8375] focus:outline-none dark:text-[#EFE9DC] dark:placeholder:text-[#7E7566]"
+            className="h-9 min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-subtle focus:outline-none"
           />
           {query && (
             <button
@@ -199,7 +199,7 @@ export function QuickJumpModal({
                 inputRef.current?.focus();
               }}
               aria-label="Clear quick jump input"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#645D52] hover:bg-[#EFEAE0] dark:text-[#A99F8C] dark:hover:bg-[#252017]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-hover"
             >
               <X className="h-4 w-4" />
             </button>
@@ -208,7 +208,7 @@ export function QuickJumpModal({
             type="button"
             onClick={onClose}
             aria-label="Close quick jump"
-            className="flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg text-xs font-medium text-[#645D52] hover:bg-[#EFEAE0] sm:px-2 dark:text-[#A99F8C] dark:hover:bg-[#252017]"
+            className="flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg text-xs font-medium text-ink-muted hover:bg-surface-hover sm:px-2"
           >
             <span className="hidden sm:inline">Esc</span>
             <X className="h-4 w-4 sm:hidden" />
@@ -222,7 +222,7 @@ export function QuickJumpModal({
           aria-label="Matching chapters"
           className="flex-1 overflow-y-auto p-2"
         >
-          <div className="px-2.5 pt-1 pb-1.5 text-xs font-medium text-[#645D52] dark:text-[#A99F8C]">
+          <div className="px-2.5 pt-1 pb-1.5 text-xs font-medium text-ink-muted">
             {trimmed
               ? candidates.length > 0
                 ? 'Press Enter to jump'
@@ -232,10 +232,10 @@ export function QuickJumpModal({
 
           {candidates.length === 0 ? (
             <div className="px-3 py-8 text-center">
-              <p className="text-sm font-medium text-[#1C1915] dark:text-[#EFE9DC]">
+              <p className="text-sm font-medium text-ink">
                 No book matches &ldquo;{trimmed}&rdquo;
               </p>
-              <p className="mt-1 text-xs text-[#645D52] dark:text-[#A99F8C]">
+              <p className="mt-1 text-xs text-ink-muted">
                 Try Gen 1, Ex 20, Ps 23, 1 Sam 3, Deut 6:4, or a Hebrew name like בראשית 1.
               </p>
             </div>
@@ -257,16 +257,16 @@ export function QuickJumpModal({
                     onClick={() => commitSelection(item)}
                     className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors active:scale-[0.99] ${
                       isSelected
-                        ? 'bg-[#7A5622] text-white dark:bg-[#D4AD63] dark:text-[#19140A]'
-                        : 'text-[#1C1915] hover:bg-[#EFEAE0] dark:text-[#EFE9DC] dark:hover:bg-[#252017]'
+                        ? 'bg-accent text-accent-fg'
+                        : 'text-ink hover:bg-surface-hover'
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                           isSelected
-                            ? 'bg-white/15 text-white dark:bg-[#19140A]/15 dark:text-[#19140A]'
-                            : 'bg-[#F2EDE2] text-[#7A5622] dark:bg-[#252017] dark:text-[#D4AD63]'
+                            ? 'bg-white/15 text-accent-fg'
+                            : 'bg-surface-muted text-accent'
                         }`}
                       >
                         {item.reason === 'Recent' ? (
@@ -285,8 +285,8 @@ export function QuickJumpModal({
                               lang="he"
                               className={`font-hebrew shrink-0 text-sm ${
                                 isSelected
-                                  ? 'text-white/85 dark:text-[#19140A]/80'
-                                  : 'text-[#645D52] dark:text-[#A99F8C]'
+                                  ? 'text-accent-fg/85'
+                                  : 'text-ink-muted'
                               }`}
                             >
                               · {item.book.hebrew}
@@ -296,8 +296,8 @@ export function QuickJumpModal({
                         <div
                           className={`flex items-center gap-1.5 truncate text-xs ${
                             isSelected
-                              ? 'text-white/80 dark:text-[#19140A]/75'
-                              : 'text-[#645D52] dark:text-[#A99F8C]'
+                              ? 'text-accent-fg/80'
+                              : 'text-ink-muted'
                           }`}
                         >
                           {item.book.alias && <span>{item.book.alias}</span>}
@@ -322,8 +322,8 @@ export function QuickJumpModal({
                     <div
                       className={`flex shrink-0 items-center gap-1 text-xs font-medium ${
                         isSelected
-                          ? 'text-white dark:text-[#19140A]'
-                          : 'text-[#8C8375] dark:text-[#7E7566]'
+                          ? 'text-accent-fg'
+                          : 'text-ink-subtle'
                       }`}
                     >
                       {isSelected ? (
@@ -340,7 +340,7 @@ export function QuickJumpModal({
         </div>
 
         {/* Footer keyboard hints */}
-        <div className="hidden items-center justify-between border-t border-[#E6E1D6] bg-white px-4 py-2 text-xs text-[#645D52] sm:flex dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#A99F8C]">
+        <div className="hidden items-center justify-between border-t border-line bg-surface px-4 py-2 text-xs text-ink-muted sm:flex">
           <span>
             Supports English, Hebrew &amp; verse numbers (e.g. Gen 1, Deut 6:4, תהלים 23)
           </span>

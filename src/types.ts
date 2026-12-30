@@ -6,6 +6,14 @@ export type FontFamilyId = 'serif' | 'sans' | 'hebrew' | 'mono';
 
 export type AudioLang = 'en' | 'he' | 'both';
 
+export type ColorSchemeId =
+  | 'parchment'
+  | 'jerusalem'
+  | 'olive'
+  | 'night'
+  | 'midnight'
+  | 'cedar';
+
 export interface BookMeta {
   bi: number;
   name: string;
@@ -41,6 +49,7 @@ export type XrefMap = Record<string, XrefEntry[]>;
 
 export interface AppSettings {
   theme: 'light' | 'dark';
+  colorScheme: ColorSchemeId;
   rashi: boolean;
   fontScale: number;
   fontFamily: FontFamilyId;

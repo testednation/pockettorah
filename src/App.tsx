@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp, Minimize2, SlidersHorizontal } from 'lucide-react';
-import type { BookMeta, Verse } from './types';
+import type { BookMeta, ColorSchemeId, Verse } from './types';
+import { getColorScheme } from './data/colorSchemes';
 import { findBook, shortOf } from './data/glossary';
 import { exportVerseAsPng } from './data/tanachStore';
 import { useTanachApp } from './hooks/useTanachApp';
@@ -14,6 +15,7 @@ import { ProgressView } from './components/ProgressView';
 import { SettingsSheet } from './components/SettingsSheet';
 import { GlossaryModal } from './components/GlossaryModal';
 import { OnboardingTour } from './components/OnboardingTour';
+import { BeginnerTour } from './components/BeginnerTour';
 import { OfflineBanner, OfflineSheet } from './components/OfflineSheet';
 
 export default function App() {
@@ -21,6 +23,7 @@ export default function App() {
   const pwa = useOfflinePWA(app.meta?.books.length || 39);
   const [showToTop, setShowToTop] = useState(false);
   const [offlineOpen, setOfflineOpen] = useState(false);
+  const [tutorialModalOpen, setTutorialModalOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setShowToTop(window.scrollY > 550);
@@ -49,9 +52,20 @@ export default function App() {
   };
 
   const handleShareImage = (book: BookMeta, verse: Verse) => {
-    exportVerseAsPng(book, verse, (ok) => {
-      app.showToast(ok ? 'Image saved · נשמר' : 'Could not generate image');
-    });
+    exportVerseAsPng(
+      book,
+      verse,
+      (ok) => {
+        app.showToast(ok ? 'Image saved · נשמר' : 'Could not generate image');
+      },
+      app.settings.colorScheme
+    );
+  };
+
+  const handleChangeColorScheme = (colorScheme: ColorSchemeId) => {
+    app.updateSettings({ colorScheme });
+    const scheme = getColorScheme(colorScheme);
+    app.showToast(`Theme: ${scheme.name} · ${scheme.hebrew}`);
   };
 
   const handleShareChapter = async () => {
@@ -81,7 +95,7 @@ export default function App() {
   const isFocusReading = app.view === 'read' && app.settings.focusMode;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#FAF8F3] text-[#1C1915] transition-colors dark:bg-[#14120E] dark:text-[#EFE9DC]">
+    <div className="min-h-screen overflow-x-clip bg-canvas text-ink transition-colors">
       {!isFocusReading && (
         <>
           <TopBar
@@ -89,6 +103,8 @@ export default function App() {
             savedCount={savedCount}
             mobileContextTitle={mobileContextTitle}
             isOfflineReady={pwa.isFullyCached}
+            colorScheme={app.settings.colorScheme}
+            onChangeColorScheme={handleChangeColorScheme}
             onSelectTab={app.switchTab}
             onOpenSettings={() => app.setSettingsOpen(true)}
             onOpenTour={() => app.setTourOpen(true)}
@@ -107,11 +123,11 @@ export default function App() {
         }`}
       >
         {app.metaError ? (
-          <div className="rounded-2xl border border-[#A33333]/30 bg-white p-6 text-center dark:bg-[#1D1A14]">
+          <div className="rounded-2xl border border-[#A33333]/30 bg-surface p-6 text-center">
             <p className="font-display text-lg font-semibold text-[#A33333] dark:text-[#E08080]">
               Unable to load Tanach data
             </p>
-            <p className="mt-1 text-sm text-[#645D52] dark:text-[#A99F8C]">
+            <p className="mt-1 text-sm text-ink-muted">
               {app.metaError}
             </p>
           </div>
@@ -215,7 +231,7 @@ export default function App() {
           </>
         )}
 
-        <footer className="no-print mt-12 border-t border-[#E6E1D6] pt-6 text-center text-xs text-[#645D52] dark:border-[#332E24] dark:text-[#A99F8C]">
+        <footer className="no-print mt-12 border-t border-line pt-6 text-center text-xs text-ink-muted">
           {app.meta && <p>{app.meta.source}</p>}
           <p className="mt-1">
             Glossary definitions adapted from the{' '}
@@ -223,7 +239,7 @@ export default function App() {
               href="https://www.chabad.org/search/glossary.htm"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline decoration-dotted underline-offset-4 hover:text-[#1C1915] dark:hover:text-[#EFE9DC]"
+              className="underline decoration-dotted underline-offset-4 hover:text-ink"
             >
               Chabad.org Glossary · Jewish Knowledge Base
             </a>
@@ -249,9 +265,9 @@ export default function App() {
               app.showToast('Focus Mode off');
             }}
             aria-label="Exit Focus Mode"
-            className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#E6E1D6] bg-white/92 px-3.5 text-xs font-semibold whitespace-nowrap text-[#1C1915] shadow-md backdrop-blur-md transition-all hover:border-[#7A5622] active:scale-95 dark:border-[#332E24] dark:bg-[#1D1A14]/92 dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-full border border-line bg-surface/92 px-3.5 text-xs font-semibold whitespace-nowrap text-ink shadow-md backdrop-blur-md transition-all hover:border-accent active:scale-95"
           >
-            <Minimize2 className="h-3.5 w-3.5 text-[#7A5622] dark:text-[#D4AD63]" aria-hidden="true" />
+            <Minimize2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>Exit focus</span>
           </button>
           <button
@@ -259,9 +275,9 @@ export default function App() {
             onClick={() => app.setSettingsOpen(true)}
             aria-label="Reading and display settings"
             title="Reading & display settings"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#E6E1D6] bg-white/92 text-[#1C1915] shadow-md backdrop-blur-md transition-all hover:border-[#7A5622] active:scale-95 dark:border-[#332E24] dark:bg-[#1D1A14]/92 dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-line bg-surface/92 text-ink shadow-md backdrop-blur-md transition-all hover:border-accent active:scale-95"
           >
-            <SlidersHorizontal className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" aria-hidden="true" />
+            <SlidersHorizontal className="h-4 w-4 text-accent" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -272,7 +288,7 @@ export default function App() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to top"
-          className={`no-print fixed right-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E1D6] bg-white text-[#1C1915] shadow-md transition-transform hover:scale-105 active:scale-95 md:bottom-6 dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] ${
+          className={`no-print fixed right-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-md transition-transform hover:scale-105 active:scale-95 md:bottom-6 ${
             isFocusReading
               ? 'bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]'
               : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]'
@@ -287,7 +303,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`no-print pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1C1915] px-4 py-2 text-xs font-medium whitespace-nowrap text-[#FAF8F3] shadow-lg md:bottom-6 dark:bg-[#EFE9DC] dark:text-[#14120E] ${
+          className={`no-print pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-xs font-medium whitespace-nowrap text-canvas shadow-lg md:bottom-6 ${
             isFocusReading
               ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))]'
               : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]'
@@ -304,6 +320,7 @@ export default function App() {
         onClose={() => app.setSettingsOpen(false)}
         onUpdateSettings={app.updateSettings}
         onOpenTour={() => app.setTourOpen(true)}
+        onOpenTutorial={() => setTutorialModalOpen(true)}
         onOpenOffline={() => setOfflineOpen(true)}
       />
 
@@ -319,12 +336,24 @@ export default function App() {
         onClose={() => app.setGlossaryTerm(null)}
       />
 
-      <OnboardingTour
+      <BeginnerTour
         open={app.tourOpen}
+        currentView={app.view}
+        settings={app.settings}
+        onUpdateSettings={app.updateSettings}
+        onSelectTab={app.switchTab}
+        onOpenChapter={app.openChapter}
+        onStartPlan={app.startPlan}
+        onClose={() => app.setTourOpen(false)}
+        onShowToast={app.showToast}
+      />
+
+      <OnboardingTour
+        open={tutorialModalOpen}
         settings={app.settings}
         pwa={pwa}
         onUpdateSettings={app.updateSettings}
-        onClose={() => app.setTourOpen(false)}
+        onClose={() => setTutorialModalOpen(false)}
         onOpenChapter={app.openChapter}
         onStartPlan={app.startPlan}
         onSelectTab={app.switchTab}

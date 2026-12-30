@@ -23,7 +23,7 @@ export function GlossaryModal({ term, onClose }: GlossaryModalProps) {
       aria-labelledby="glossary-term-title"
     >
       <div
-        className="animate-sheet-up pb-safe w-full rounded-t-3xl border border-[#E6E1D6] bg-white px-5 pt-2 pb-6 shadow-xl sm:max-w-md sm:rounded-2xl sm:p-6 dark:border-[#332E24] dark:bg-[#1D1A14]"
+        className="animate-sheet-up pb-safe w-full rounded-t-3xl border border-line bg-surface px-5 pt-2 pb-6 shadow-xl sm:max-w-md sm:rounded-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -38,20 +38,20 @@ export function GlossaryModal({ term, onClose }: GlossaryModalProps) {
             if (dy > 55) onClose();
           }}
         >
-          <div className="h-1.5 w-10 rounded-full bg-[#D8D1C3] dark:bg-[#3E382C]" />
+          <div className="h-1.5 w-10 rounded-full bg-line-strong" />
         </div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4EFE4] text-[#7A5622] dark:bg-[#2A251B] dark:text-[#D4AD63]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-accent">
               <BookA className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-medium text-[#645D52] dark:text-[#A99F8C]">
+              <p className="text-xs font-medium text-ink-muted">
                 Biblical Glossary
               </p>
               <h3
                 id="glossary-term-title"
-                className="font-display text-lg font-semibold capitalize text-[#1C1915] dark:text-[#EFE9DC]"
+                className="font-display text-lg font-semibold capitalize text-ink"
               >
                 {term}
               </h3>
@@ -61,16 +61,16 @@ export function GlossaryModal({ term, onClose }: GlossaryModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close glossary definition"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#645D52] hover:bg-[#F2EDE2] dark:text-[#A99F8C] dark:hover:bg-[#27231B]"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-ink-muted hover:bg-surface-muted"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="mt-3 text-sm leading-relaxed text-[#2C2822] dark:text-[#DFD8C8]">
+        <p className="mt-3 text-sm leading-relaxed text-ink-2">
           {def}
         </p>
-        <p className="mt-3 text-xs text-[#645D52] dark:text-[#A99F8C]">
+        <p className="mt-3 text-xs text-ink-muted">
           Adapted from the Chabad.org Jewish Knowledge Base
         </p>
       </div>

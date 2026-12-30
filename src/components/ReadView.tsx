@@ -179,7 +179,7 @@ export function ReadView({
 
   if (!meta || !currentBook) {
     return (
-      <div className="rounded-2xl border border-[#E6E1D6] bg-white p-8 text-center text-sm text-[#645D52] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#A99F8C]">
+      <div className="rounded-2xl border border-line bg-surface p-8 text-center text-sm text-ink-muted">
         Loading Tanach reader…
       </div>
     );
@@ -212,7 +212,8 @@ export function ReadView({
       {/* Compact Mobile Chapter Header & Quick Actions (< md) */}
       <section
         aria-label="Mobile chapter navigation"
-        className="no-print space-y-3 rounded-2xl border border-[#E6E1D6] bg-white p-3.5 md:hidden dark:border-[#332E24] dark:bg-[#1D1A14]"
+        data-tour="reader-nav"
+        className="no-print space-y-3 rounded-2xl border border-line bg-surface p-3.5 md:hidden"
       >
         <div className="flex items-center justify-between gap-2">
           <button
@@ -220,7 +221,7 @@ export function ReadView({
             disabled={chapter <= 1}
             onClick={() => onOpenChapter(currentBook.name, chapter - 1)}
             aria-label="Previous chapter"
-            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] text-[#1C1915] transition-transform active:scale-95 disabled:opacity-35 dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-ink transition-transform active:scale-95 disabled:opacity-35"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -229,23 +230,23 @@ export function ReadView({
             type="button"
             onClick={() => openToc('chapters')}
             aria-label="Choose book or chapter"
-            className="flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-2 text-center transition-colors active:bg-[#F2EDE2] dark:active:bg-[#27231B]"
+            className="flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-2 text-center transition-colors active:bg-surface-muted"
           >
-            <span className="flex max-w-full items-center gap-1 font-display text-base font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+            <span className="flex max-w-full items-center gap-1 font-display text-base font-semibold text-ink">
               <span className="truncate">
                 {shortOf(currentBook)} <span className="tabular-nums">{chapter}</span>
               </span>
               {currentBook.hebrew && (
                 <span
                   lang="he"
-                  className="font-hebrew shrink-0 font-normal text-[#645D52] dark:text-[#A99F8C]"
+                  className="font-hebrew shrink-0 font-normal text-ink-muted"
                 >
                   · {currentBook.hebrew}
                 </span>
               )}
-              <ChevronDown className="h-4 w-4 shrink-0 text-[#7A5622] dark:text-[#D4AD63]" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-accent" />
             </span>
-            <span className="tabular-nums text-[11px] text-[#645D52] dark:text-[#A99F8C]">
+            <span className="tabular-nums text-[11px] text-ink-muted">
               Ch. {chapter} of {currentBook.chapters} · {verses.length} verses
             </span>
           </button>
@@ -255,15 +256,15 @@ export function ReadView({
             disabled={chapter >= currentBook.chapters}
             onClick={() => onOpenChapter(currentBook.name, chapter + 1)}
             aria-label="Next chapter"
-            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] text-[#1C1915] transition-transform active:scale-95 disabled:opacity-35 dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-ink transition-transform active:scale-95 disabled:opacity-35"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECE6DA] dark:bg-[#2C271E]">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
           <div
-            className="h-full rounded-full bg-[#7A5622] transition-all duration-200 dark:bg-[#D4AD63]"
+            className="h-full rounded-full bg-accent transition-all duration-200"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -273,38 +274,38 @@ export function ReadView({
           <button
             type="button"
             onClick={openQuickJump}
-            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold whitespace-nowrap text-[#1C1915] transition-transform active:scale-95 dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC]"
+            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold whitespace-nowrap text-ink transition-transform active:scale-95"
           >
-            <Search className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" />
+            <Search className="h-4 w-4 text-accent" />
             <span>Quick jump</span>
           </button>
 
           <button
             type="button"
             onClick={() => openToc('books')}
-            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold whitespace-nowrap text-[#1C1915] transition-transform active:scale-95 dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC]"
+            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold whitespace-nowrap text-ink transition-transform active:scale-95"
           >
-            <List className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" />
+            <List className="h-4 w-4 text-accent" />
             <span>Books</span>
           </button>
 
           <button
             type="button"
             onClick={() => openToc('chapters')}
-            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold whitespace-nowrap text-[#1C1915] transition-transform active:scale-95 dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC]"
+            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold whitespace-nowrap text-ink transition-transform active:scale-95"
           >
-            <Grid2x2 className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" />
+            <Grid2x2 className="h-4 w-4 text-accent" />
             <span>Chapters</span>
           </button>
 
-          <div className="flex shrink-0 items-center overflow-hidden rounded-xl border border-[#E6E1D6] dark:border-[#332E24]">
+          <div className="flex shrink-0 items-center overflow-hidden rounded-xl border border-line">
             <button
               type="button"
               onClick={onToggleAudio}
               className={`flex min-h-[44px] items-center gap-1.5 px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                 audioPlaying
-                  ? 'bg-[#7A5622] text-white dark:bg-[#D4AD63] dark:text-[#19140A]'
-                  : 'bg-[#FAF8F3] text-[#1C1915] dark:bg-[#14120E] dark:text-[#EFE9DC]'
+                  ? 'bg-accent text-accent-fg'
+                  : 'bg-canvas text-ink'
               }`}
             >
               {audioPlaying ? (
@@ -314,7 +315,7 @@ export function ReadView({
                 </>
               ) : (
                 <>
-                  <Volume2 className="h-3.5 w-3.5 text-[#7A5622] dark:text-[#D4AD63]" />
+                  <Volume2 className="h-3.5 w-3.5 text-accent" />
                   <span>Listen</span>
                 </>
               )}
@@ -326,7 +327,7 @@ export function ReadView({
                 onUpdateSettings({ audioLang: e.target.value as AudioLang });
               }}
               aria-label="Audio language"
-              className="h-[44px] border-l border-[#E6E1D6] bg-white px-2 text-xs font-medium text-[#1C1915] focus:outline-none dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC]"
+              className="h-[44px] border-l border-line bg-surface px-2 text-xs font-medium text-ink focus:outline-none"
             >
               <option value="en">EN</option>
               <option value="he">HE</option>
@@ -340,7 +341,7 @@ export function ReadView({
             className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
               isDone
                 ? 'border-[#2F6F4E] bg-[#2F6F4E] text-white dark:border-[#3E8E65] dark:bg-[#3E8E65]'
-                : 'border-[#E6E1D6] bg-white text-[#1C1915] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC]'
+                : 'border-line bg-surface text-ink'
             }`}
           >
             <Check className="h-3.5 w-3.5" />
@@ -352,7 +353,7 @@ export function ReadView({
             onClick={onShareChapter}
             title="Share chapter link"
             aria-label="Share chapter link"
-            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E6E1D6] bg-white text-[#464037] active:scale-95 dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#CFC6B4]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink-2 active:scale-95"
           >
             <Share2 className="h-4 w-4" />
           </button>
@@ -362,16 +363,17 @@ export function ReadView({
       {/* Desktop Book & Chapter Picker Bar (md+) */}
       <section
         aria-label="Book and chapter selector"
-        className="no-print hidden rounded-2xl border border-[#E6E1D6] bg-white p-4 md:block dark:border-[#332E24] dark:bg-[#1D1A14]"
+        data-tour="reader-nav"
+        className="no-print hidden rounded-2xl border border-line bg-surface p-4 md:block"
       >
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => openToc('books')}
             aria-label="Open table of contents"
-            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold whitespace-nowrap text-[#1C1915] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold whitespace-nowrap text-ink hover:border-accent"
           >
-            <List className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" />
+            <List className="h-4 w-4 text-accent" />
             <span>Books</span>
           </button>
 
@@ -379,11 +381,11 @@ export function ReadView({
             type="button"
             onClick={openQuickJump}
             aria-label="Quick jump to book and chapter"
-            className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-semibold whitespace-nowrap text-[#1C1915] transition-colors hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+            className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold whitespace-nowrap text-ink transition-colors hover:border-accent"
           >
-            <Search className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]" />
+            <Search className="h-4 w-4 text-accent" />
             <span>Quick jump</span>
-            <kbd className="font-mono text-[11px] font-medium text-[#645D52] dark:text-[#A99F8C]">
+            <kbd className="font-mono text-[11px] font-medium text-ink-muted">
               {isMac ? '⌘K' : 'Ctrl K'}
             </kbd>
           </button>
@@ -392,7 +394,7 @@ export function ReadView({
             value={currentBook.name}
             onChange={(e) => onOpenChapter(e.target.value, 1)}
             aria-label="Select book"
-            className="h-11 min-w-0 flex-1 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-sm font-medium text-[#1C1915] focus:border-[#7A5622] focus:outline-none dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:focus:border-[#D4AD63]"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-canvas px-3 text-sm font-medium text-ink focus:border-accent focus:outline-none"
           >
             {(['torah', 'neviim', 'ketuvim'] as SectionId[]).map((sec) => {
               const list = meta.books.filter((b) => b.section === sec);
@@ -416,7 +418,7 @@ export function ReadView({
             value={chapter}
             onChange={(e) => onOpenChapter(currentBook.name, parseInt(e.target.value, 10))}
             aria-label="Select chapter"
-            className="tabular-nums h-11 w-24 shrink-0 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-2.5 text-center text-sm font-semibold text-[#1C1915] focus:border-[#7A5622] focus:outline-none dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:focus:border-[#D4AD63]"
+            className="tabular-nums h-11 w-24 shrink-0 rounded-xl border border-line bg-canvas px-2.5 text-center text-sm font-semibold text-ink focus:border-accent focus:outline-none"
           >
             {Array.from({ length: currentBook.chapters }, (_, i) => i + 1).map((c) => (
               <option key={c} value={c}>
@@ -431,7 +433,7 @@ export function ReadView({
               disabled={chapter <= 1}
               onClick={() => onOpenChapter(currentBook.name, chapter - 1)}
               aria-label="Previous chapter"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E6E1D6] bg-white text-[#1C1915] transition-colors hover:border-[#7A5622] disabled:opacity-40 dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-line bg-surface text-ink transition-colors hover:border-accent disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -440,7 +442,7 @@ export function ReadView({
               disabled={chapter >= currentBook.chapters}
               onClick={() => onOpenChapter(currentBook.name, chapter + 1)}
               aria-label="Next chapter"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E6E1D6] bg-white text-[#1C1915] transition-colors hover:border-[#7A5622] disabled:opacity-40 dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-line bg-surface text-ink transition-colors hover:border-accent disabled:opacity-40"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -448,7 +450,7 @@ export function ReadView({
         </div>
 
         {/* Book progress bar */}
-        <div className="mt-3 flex items-center justify-between text-xs text-[#645D52] dark:text-[#A99F8C]">
+        <div className="mt-3 flex items-center justify-between text-xs text-ink-muted">
           <span>
             Chapter <span className="tabular-nums font-semibold">{chapter}</span> of{' '}
             <span className="tabular-nums">{currentBook.chapters}</span> in{' '}
@@ -456,9 +458,9 @@ export function ReadView({
           </span>
           <span className="tabular-nums">{pct}%</span>
         </div>
-        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#ECE6DA] dark:bg-[#2C271E]">
+        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
           <div
-            className="h-full rounded-full bg-[#7A5622] transition-all duration-200 dark:bg-[#D4AD63]"
+            className="h-full rounded-full bg-accent transition-all duration-200"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -466,7 +468,7 @@ export function ReadView({
 
       {/* First-Time Reader Tip Banner */}
       {!settings.readerTipDismissed && !settings.focusMode && (
-        <div className="no-print flex items-center justify-between gap-3 rounded-2xl border border-[#E6E1D6] bg-[#F4EFE4] px-4 py-3 text-xs text-[#464037] dark:border-[#332E24] dark:bg-[#211C15] dark:text-[#CFC6B4]">
+        <div className="no-print flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-muted px-4 py-3 text-xs text-ink-2">
           <p>
             Tip: Long-press any verse to highlight it in color, tap any{' '}
             <span className="gloss-term font-medium">dotted word</span> for its meaning, or swipe
@@ -476,7 +478,7 @@ export function ReadView({
             type="button"
             onClick={() => onUpdateSettings({ readerTipDismissed: true })}
             aria-label="Dismiss reader tip"
-            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg text-[#645D52] hover:bg-black/5 dark:text-[#A99F8C] dark:hover:bg-white/5"
+            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-black/5 dark:hover:bg-white/5"
           >
             <X className="h-4 w-4" />
           </button>
@@ -484,20 +486,20 @@ export function ReadView({
       )}
 
       {/* Desktop Chapter Title & Utility Controls (md+) */}
-      <div className="hidden flex-col gap-3 rounded-2xl border border-[#E6E1D6] bg-white p-5 md:flex md:flex-row md:items-center md:justify-between dark:border-[#332E24] dark:bg-[#1D1A14]">
+      <div className="hidden flex-col gap-3 rounded-2xl border border-line bg-surface p-5 md:flex md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+          <h1 className="font-display text-2xl font-semibold text-ink">
             {shortOf(currentBook)} {chapter}{' '}
             {currentBook.hebrew && (
               <span
                 lang="he"
-                className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]"
+                className="font-hebrew font-normal text-ink-muted"
               >
                 · {currentBook.hebrew}
               </span>
             )}
           </h1>
-          <p className="mt-0.5 text-xs text-[#645D52] dark:text-[#A99F8C]">
+          <p className="mt-0.5 text-xs text-ink-muted">
             {currentBook.alias ? `${currentBook.alias} · ` : ''}
             <span className="tabular-nums">{verses.length}</span> verses ·{' '}
             <span lang="he" className="font-hebrew">
@@ -507,14 +509,14 @@ export function ReadView({
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">
-          <div className="flex items-center overflow-hidden rounded-xl border border-[#E6E1D6] dark:border-[#332E24]">
+          <div className="flex items-center overflow-hidden rounded-xl border border-line">
             <button
               type="button"
               onClick={onToggleAudio}
               className={`flex min-h-[42px] items-center gap-1.5 px-3 text-xs font-semibold transition-colors ${
                 audioPlaying
-                  ? 'bg-[#7A5622] text-white dark:bg-[#D4AD63] dark:text-[#19140A]'
-                  : 'bg-[#FAF8F3] text-[#1C1915] hover:bg-[#EFEAE0] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:hover:bg-[#252017]'
+                  ? 'bg-accent text-accent-fg'
+                  : 'bg-canvas text-ink hover:bg-surface-hover'
               }`}
             >
               {audioPlaying ? (
@@ -524,7 +526,7 @@ export function ReadView({
                 </>
               ) : (
                 <>
-                  <Volume2 className="h-3.5 w-3.5 text-[#7A5622] dark:text-[#D4AD63]" />
+                  <Volume2 className="h-3.5 w-3.5 text-accent" />
                   <span>Listen</span>
                 </>
               )}
@@ -536,7 +538,7 @@ export function ReadView({
                 onUpdateSettings({ audioLang: e.target.value as AudioLang });
               }}
               aria-label="Audio language"
-              className="h-[42px] border-l border-[#E6E1D6] bg-white px-2 text-xs font-medium text-[#1C1915] focus:outline-none dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC]"
+              className="h-[42px] border-l border-line bg-surface px-2 text-xs font-medium text-ink focus:outline-none"
             >
               <option value="en">EN</option>
               <option value="he">HE</option>
@@ -549,7 +551,7 @@ export function ReadView({
             onClick={onShareChapter}
             title="Copy chapter link"
             aria-label="Copy chapter link"
-            className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl border border-[#E6E1D6] bg-white px-2.5 text-xs font-medium text-[#464037] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#CFC6B4] dark:hover:border-[#D4AD63]"
+            className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl border border-line bg-surface px-2.5 text-xs font-medium text-ink-2 hover:border-accent"
           >
             <Share2 className="h-4 w-4" />
           </button>
@@ -559,7 +561,7 @@ export function ReadView({
             onClick={() => window.print()}
             title="Print chapter"
             aria-label="Print chapter"
-            className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl border border-[#E6E1D6] bg-white px-2.5 text-xs font-medium text-[#464037] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#CFC6B4] dark:hover:border-[#D4AD63]"
+            className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl border border-line bg-surface px-2.5 text-xs font-medium text-ink-2 hover:border-accent"
           >
             <Printer className="h-4 w-4" />
           </button>
@@ -570,7 +572,7 @@ export function ReadView({
             className={`flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-colors ${
               isDone
                 ? 'border-[#2F6F4E] bg-[#2F6F4E] text-white dark:border-[#3E8E65] dark:bg-[#3E8E65]'
-                : 'border-[#E6E1D6] bg-white text-[#1C1915] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]'
+                : 'border-line bg-surface text-ink hover:border-accent'
             }`}
           >
             <Check className="h-3.5 w-3.5" />
@@ -585,35 +587,39 @@ export function ReadView({
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="h-32 animate-pulse rounded-2xl border border-[#E6E1D6] bg-white dark:border-[#332E24] dark:bg-[#1D1A14]"
+              className="h-32 animate-pulse rounded-2xl border border-line bg-surface"
             />
           ))}
         </div>
       ) : (
         <div className="space-y-3">
-          {verses.map((v) => {
+          {verses.map((v, idx) => {
             const bmKey = `${currentBook.name}|${v.ch}:${v.vs}`;
             return (
-              <VerseCard
+              <div
                 key={`${v.ch}:${v.vs}`}
-                verse={v}
-                book={currentBook}
-                books={meta.books}
-                settings={settings}
-                saved={Boolean(bookmarks[bmKey])}
-                highlightColor={highlights[bmKey]}
-                note={notes[bmKey]}
-                xrefs={xrefs[`${v.bi}:${v.ch}:${v.vs}`]}
-                isSpeaking={audioPlaying && speakingVerse === v.vs}
-                isHighlightedVerse={scrollTargetVerse === v.vs}
-                onToggleBookmark={onToggleBookmark}
-                onSetHighlight={onSetHighlight}
-                onSaveNote={onSaveNote}
-                onCopyVerse={onCopyVerse}
-                onShareImage={onShareImage}
-                onOpenChapter={onOpenChapter}
-                onSelectGlossaryTerm={onSelectGlossaryTerm}
-              />
+                data-tour={idx === 0 ? 'first-verse' : undefined}
+              >
+                <VerseCard
+                  verse={v}
+                  book={currentBook}
+                  books={meta.books}
+                  settings={settings}
+                  saved={Boolean(bookmarks[bmKey])}
+                  highlightColor={highlights[bmKey]}
+                  note={notes[bmKey]}
+                  xrefs={xrefs[`${v.bi}:${v.ch}:${v.vs}`]}
+                  isSpeaking={audioPlaying && speakingVerse === v.vs}
+                  isHighlightedVerse={scrollTargetVerse === v.vs}
+                  onToggleBookmark={onToggleBookmark}
+                  onSetHighlight={onSetHighlight}
+                  onSaveNote={onSaveNote}
+                  onCopyVerse={onCopyVerse}
+                  onShareImage={onShareImage}
+                  onOpenChapter={onOpenChapter}
+                  onSelectGlossaryTerm={onSelectGlossaryTerm}
+                />
+              </div>
             );
           })}
         </div>
@@ -626,7 +632,7 @@ export function ReadView({
             type="button"
             disabled={chapter <= 1}
             onClick={() => onOpenChapter(currentBook.name, chapter - 1)}
-            className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border border-[#E6E1D6] bg-white px-4 text-sm font-semibold text-[#1C1915] transition-colors hover:border-[#7A5622] disabled:opacity-40 dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+            className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-accent disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
             <span>Prev chapter</span>
@@ -636,7 +642,7 @@ export function ReadView({
             type="button"
             disabled={chapter >= currentBook.chapters}
             onClick={() => onOpenChapter(currentBook.name, chapter + 1)}
-            className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#7A5622] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#644519] disabled:opacity-40 dark:bg-[#D4AD63] dark:text-[#19140A] dark:hover:bg-[#E0BE7B]"
+            className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-40"
           >
             <span>Next chapter</span>
             <ChevronRight className="h-4 w-4" />
@@ -654,7 +660,7 @@ export function ReadView({
           aria-label="Books and chapters"
         >
           <div
-            className="animate-sheet-up pb-safe flex max-h-[88vh] w-full flex-col rounded-t-3xl border border-[#E6E1D6] bg-[#FAF8F3] shadow-2xl sm:max-w-2xl sm:rounded-2xl dark:border-[#332E24] dark:bg-[#14120E]"
+            className="animate-sheet-up pb-safe flex max-h-[88vh] w-full flex-col rounded-t-3xl border border-line bg-canvas shadow-2xl sm:max-w-2xl sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drag handle with swipe-down dismiss */}
@@ -670,14 +676,14 @@ export function ReadView({
                 if (dy > 55) setTocOpen(false);
               }}
             >
-              <div className="h-1.5 w-10 rounded-full bg-[#D8D1C3] dark:bg-[#3E382C]" />
+              <div className="h-1.5 w-10 rounded-full bg-line-strong" />
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-b border-[#E6E1D6] px-5 py-3 dark:border-[#332E24]">
+            <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
               <div
                 role="tablist"
                 aria-label="Navigator view"
-                className="inline-flex items-center gap-1 rounded-xl bg-[#EFEAE0] p-1 dark:bg-[#252017]"
+                className="inline-flex items-center gap-1 rounded-xl bg-surface-hover p-1"
               >
                 <button
                   type="button"
@@ -686,11 +692,11 @@ export function ReadView({
                   onClick={() => setTocTab('chapters')}
                   className={`flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                     tocTab === 'chapters'
-                      ? 'bg-white text-[#1C1915] shadow-xs dark:bg-[#1D1A14] dark:text-[#EFE9DC]'
-                      : 'text-[#645D52] hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]'
+                      ? 'bg-surface text-ink shadow-xs'
+                      : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  <Grid2x2 className="h-3.5 w-3.5 text-[#7A5622] dark:text-[#D4AD63]" />
+                  <Grid2x2 className="h-3.5 w-3.5 text-accent" />
                   <span>{shortOf(currentBook)}</span>
                 </button>
                 <button
@@ -700,11 +706,11 @@ export function ReadView({
                   onClick={() => setTocTab('books')}
                   className={`flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                     tocTab === 'books'
-                      ? 'bg-white text-[#1C1915] shadow-xs dark:bg-[#1D1A14] dark:text-[#EFE9DC]'
-                      : 'text-[#645D52] hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]'
+                      ? 'bg-surface text-ink shadow-xs'
+                      : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  <List className="h-3.5 w-3.5 text-[#7A5622] dark:text-[#D4AD63]" />
+                  <List className="h-3.5 w-3.5 text-accent" />
                   <span>All 39 Books</span>
                 </button>
               </div>
@@ -713,7 +719,7 @@ export function ReadView({
                 type="button"
                 onClick={() => setTocOpen(false)}
                 aria-label="Close navigator"
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#645D52] hover:bg-[#EFEAE0] dark:text-[#A99F8C] dark:hover:bg-[#252017]"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-ink-muted hover:bg-surface-hover"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -722,18 +728,18 @@ export function ReadView({
             {tocTab === 'chapters' ? (
               <div className="flex-1 overflow-y-auto p-5">
                 <div className="mb-3 flex items-baseline justify-between gap-2">
-                  <h2 className="font-display text-lg font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                  <h2 className="font-display text-lg font-semibold text-ink">
                     {shortOf(currentBook)}{' '}
                     {currentBook.hebrew && (
                       <span
                         lang="he"
-                        className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]"
+                        className="font-hebrew font-normal text-ink-muted"
                       >
                         · {currentBook.hebrew}
                       </span>
                     )}
                   </h2>
-                  <span className="tabular-nums text-xs text-[#645D52] dark:text-[#A99F8C]">
+                  <span className="tabular-nums text-xs text-ink-muted">
                     {currentBook.chapters} chapters
                   </span>
                 </div>
@@ -752,10 +758,10 @@ export function ReadView({
                         }}
                         className={`tabular-nums relative flex min-h-[48px] items-center justify-center rounded-xl border text-sm font-semibold transition-all active:scale-95 ${
                           isCurrent
-                            ? 'border-[#7A5622] bg-[#7A5622] text-white dark:border-[#D4AD63] dark:bg-[#D4AD63] dark:text-[#19140A]'
+                            ? 'border-accent bg-accent text-accent-fg'
                             : chDone
                             ? 'border-[#2F6F4E]/40 bg-[#2F6F4E]/10 text-[#2F6F4E] dark:border-[#6EE7B7]/35 dark:bg-[#2F6F4E]/25 dark:text-[#6EE7B7]'
-                            : 'border-[#E6E1D6] bg-white text-[#1C1915] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]'
+                            : 'border-line bg-surface text-ink hover:border-accent'
                         }`}
                       >
                         <span>{c}</span>
@@ -776,7 +782,7 @@ export function ReadView({
                     onChange={(e) => setTocFilter(e.target.value)}
                     placeholder="Filter books… e.g. Psalms, תהלים, Isaiah"
                     aria-label="Filter books"
-                    className="h-11 w-full rounded-xl border border-[#E6E1D6] bg-white px-3.5 text-sm text-[#1C1915] focus:border-[#7A5622] focus:outline-none dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] dark:focus:border-[#D4AD63]"
+                    className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink focus:border-accent focus:outline-none"
                   />
                   <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
                     {(
@@ -795,8 +801,8 @@ export function ReadView({
                           onClick={() => setTocSectionFilter(sec.id)}
                           className={`min-h-[38px] shrink-0 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                             active
-                              ? 'border-[#7A5622] bg-[#7A5622] text-white dark:border-[#D4AD63] dark:bg-[#D4AD63] dark:text-[#19140A]'
-                              : 'border-[#E6E1D6] bg-white text-[#464037] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#CFC6B4]'
+                              ? 'border-accent bg-accent text-accent-fg'
+                              : 'border-line bg-surface text-ink-2'
                           }`}
                         >
                           {sec.label}
@@ -808,13 +814,13 @@ export function ReadView({
 
                 <div className="flex-1 space-y-5 overflow-y-auto p-4 pt-2">
                   {groupedToc.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-[#645D52] dark:text-[#A99F8C]">
+                    <p className="py-8 text-center text-sm text-ink-muted">
                       No books match · אין התאמה
                     </p>
                   ) : (
                     groupedToc.map(([sec, list]) => (
                       <div key={sec}>
-                        <h3 className="mb-2 text-xs font-semibold tracking-wide text-[#645D52] dark:text-[#A99F8C]">
+                        <h3 className="mb-2 text-xs font-semibold tracking-wide text-ink-muted">
                           {GROUP_NAME[sec]} ·{' '}
                           <span lang="he" className="font-hebrew">
                             {GROUP_HEBREW[sec]}
@@ -834,20 +840,20 @@ export function ReadView({
                                 }}
                                 className={`flex min-h-[58px] flex-col justify-center rounded-xl border p-2.5 text-left transition-all active:scale-[0.98] ${
                                   active
-                                    ? 'border-[#7A5622] bg-[#7A5622]/10 dark:border-[#D4AD63] dark:bg-[#D4AD63]/15'
-                                    : 'border-[#E6E1D6] bg-white hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:hover:border-[#D4AD63]'
+                                    ? 'border-accent bg-accent/10'
+                                    : 'border-line bg-surface hover:border-accent'
                                 }`}
                               >
-                                <span className="truncate text-xs font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                                <span className="truncate text-xs font-semibold text-ink">
                                   {b.short}{' '}
                                   <span
                                     lang="he"
-                                    className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]"
+                                    className="font-hebrew font-normal text-ink-muted"
                                   >
                                     · {b.hebrew}
                                   </span>
                                 </span>
-                                <span className="tabular-nums truncate text-[11px] text-[#645D52] dark:text-[#A99F8C]">
+                                <span className="tabular-nums truncate text-[11px] text-ink-muted">
                                   {b.chapters} ch{b.alias ? ` · ${b.alias}` : ''}
                                 </span>
                               </button>

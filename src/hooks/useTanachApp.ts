@@ -3,6 +3,7 @@ import type {
   AppSettings,
   AudioLang,
   BookMeta,
+  ColorSchemeId,
   HighlightColor,
   RecentRead,
   SearchHistoryItem,
@@ -13,6 +14,7 @@ import type {
   VerseNote,
   XrefMap,
 } from '../types';
+import { getColorScheme, isValidColorScheme } from '../data/colorSchemes';
 import {
   findBook,
   normBookmarkKey,
@@ -30,6 +32,7 @@ import {
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
+  colorScheme: 'parchment',
   rashi: true,
   fontScale: 1,
   fontFamily: 'serif',
@@ -43,6 +46,24 @@ const DEFAULT_SETTINGS: AppSettings = {
   onboarded: false,
   introDismissed: false,
   readerTipDismissed: false,
+};
+
+const LIGHT_TO_DARK: Record<ColorSchemeId, ColorSchemeId> = {
+  parchment: 'night',
+  jerusalem: 'midnight',
+  olive: 'cedar',
+  night: 'night',
+  midnight: 'midnight',
+  cedar: 'cedar',
+};
+
+const DARK_TO_LIGHT: Record<ColorSchemeId, ColorSchemeId> = {
+  night: 'parchment',
+  midnight: 'jerusalem',
+  cedar: 'olive',
+  parchment: 'parchment',
+  jerusalem: 'jerusalem',
+  olive: 'olive',
 };
 
 function readStore(key: string): string | null {
@@ -62,16 +83,23 @@ function writeStore(key: string, val: string) {
 }
 
 function loadInitialSettings(): AppSettings {
+  const storedScheme = readStore('tanakh.colorScheme');
   const storedTheme = readStore('tanakh.theme');
   const systemDark =
     typeof window !== 'undefined' &&
     window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-  const theme: 'light' | 'dark' =
-    storedTheme === 'dark' || storedTheme === 'light'
-      ? storedTheme
-      : systemDark
-      ? 'dark'
-      : 'light';
+
+  let colorScheme: ColorSchemeId;
+  if (isValidColorScheme(storedScheme)) {
+    colorScheme = storedScheme;
+  } else if (storedTheme === 'dark') {
+    colorScheme = 'night';
+  } else if (storedTheme === 'light') {
+    colorScheme = 'parchment';
+  } else {
+    colorScheme = systemDark ? 'night' : 'parchment';
+  }
+  const theme: 'light' | 'dark' = getColorScheme(colorScheme).mode;
 
   const rashi = readStore('tanakh.rashi') !== '0';
   const fontScale = Math.min(1.45, Math.max(0.85, parseFloat(readStore('tanakh.font') || '1') || 1));
@@ -92,6 +120,7 @@ function loadInitialSettings(): AppSettings {
 
   return {
     theme,
+    colorScheme,
     rashi,
     fontScale,
     fontFamily,
@@ -273,20 +302,33 @@ export function useTanachApp() {
     toastTimerRef.current = window.setTimeout(() => setToastMsg(''), 2000);
   }, []);
 
-  // Sync theme + font scale to DOM
+  // Sync color scheme + theme + font scale to DOM
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle('dark', settings.theme === 'dark');
+    const scheme = getColorScheme(settings.colorScheme);
+    root.setAttribute('data-scheme', scheme.id);
+    root.classList.toggle('dark', scheme.mode === 'dark');
     root.style.setProperty('--font-scale', String(settings.fontScale));
     const themeMeta = document.getElementById('theme-meta');
     if (themeMeta) {
-      themeMeta.setAttribute('content', settings.theme === 'dark' ? '#14120E' : '#7A5622');
+      themeMeta.setAttribute('content', scheme.metaColor);
     }
-  }, [settings.theme, settings.fontScale]);
+  }, [settings.colorScheme, settings.fontScale]);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
+      if (patch.colorScheme && isValidColorScheme(patch.colorScheme)) {
+        next.colorScheme = patch.colorScheme;
+        next.theme = getColorScheme(patch.colorScheme).mode;
+      } else if (patch.theme && patch.theme !== prev.theme) {
+        next.colorScheme =
+          patch.theme === 'dark'
+            ? LIGHT_TO_DARK[prev.colorScheme]
+            : DARK_TO_LIGHT[prev.colorScheme];
+        next.theme = getColorScheme(next.colorScheme).mode;
+      }
+      writeStore('tanakh.colorScheme', next.colorScheme);
       writeStore('tanakh.theme', next.theme);
       writeStore('tanakh.rashi', next.rashi ? '1' : '0');
       writeStore('tanakh.font', String(next.fontScale));

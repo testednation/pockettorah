@@ -1,11 +1,13 @@
 import type {
   BookMeta,
+  ColorSchemeId,
   ReadingPlan,
   SectionId,
   TanachMeta,
   Verse,
   XrefMap,
 } from '../types';
+import { getColorScheme } from './colorSchemes';
 import {
   HEBREW_CHAR_REGEX,
   normalizeSearchText,
@@ -465,7 +467,13 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number): s
   return lines;
 }
 
-export function exportVerseAsPng(book: BookMeta, verse: Verse, onDone: (ok: boolean) => void) {
+export function exportVerseAsPng(
+  book: BookMeta,
+  verse: Verse,
+  onDone: (ok: boolean) => void,
+  schemeId: ColorSchemeId = 'parchment'
+) {
+  const scheme = getColorScheme(schemeId);
   const W = 1080;
   const M = 76;
   const c = document.createElement('canvas');
@@ -483,20 +491,20 @@ export function exportVerseAsPng(book: BookMeta, verse: Verse, onDone: (ok: bool
   c.width = W;
   c.height = H;
 
-  ctx.fillStyle = '#FAF8F3';
+  ctx.fillStyle = scheme.swatches.bg;
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = '#7A5622';
+  ctx.strokeStyle = scheme.swatches.accent;
   ctx.lineWidth = 6;
   ctx.strokeRect(18, 18, W - 36, H - 36);
 
   let y = M + 48;
-  ctx.fillStyle = '#7A5622';
+  ctx.fillStyle = scheme.swatches.accent;
   ctx.font = 'bold 44px Georgia, serif';
   ctx.textAlign = 'left';
   ctx.fillText(title, M, y);
 
   y += 28;
-  ctx.fillStyle = '#1C1915';
+  ctx.fillStyle = scheme.swatches.text;
   ctx.font = '38px Georgia, serif';
   for (const l of enLines) {
     y += 56;
@@ -513,7 +521,7 @@ export function exportVerseAsPng(book: BookMeta, verse: Verse, onDone: (ok: bool
 
   y += 68;
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#645D52';
+  ctx.fillStyle = scheme.swatches.muted;
   ctx.font = '28px Georgia, serif';
   ctx.fillText('Pocket Tanach · תנ״ך בכיס', W / 2, y);
 

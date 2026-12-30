@@ -81,12 +81,12 @@ export function BeginnerIntro({
   return (
     <section
       aria-label="Beginner introduction to Pocket Tanach"
-      className="rounded-2xl border border-[#DFD8CA] bg-[#F7F3EA] p-5 sm:p-6 dark:border-[#332E24] dark:bg-[#1B1711]"
+      className="rounded-2xl border border-line-strong bg-surface-alt p-5 sm:p-6"
     >
       {/* Top kicker + dismiss */}
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-[#7A5622] dark:text-[#D4AD63]">
+          <p className="text-xs font-semibold text-accent">
             New to the Tanach? Start here
             <span aria-hidden="true"> · </span>
             <span lang="he" className="font-hebrew font-normal">
@@ -94,7 +94,7 @@ export function BeginnerIntro({
             </span>
           </p>
           <h1
-            className="font-display text-2xl font-semibold tracking-tight text-[#1C1915] sm:text-3xl dark:text-[#EFE9DC]"
+            className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
             style={{ textWrap: 'balance' }}
           >
             Study the Torah, one clear verse at a time.
@@ -106,20 +106,20 @@ export function BeginnerIntro({
           onClick={() => onUpdateSettings({ introDismissed: true })}
           aria-label="Hide beginner introduction"
           title="Hide intro"
-          className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-xl px-2 text-xs font-medium text-[#645D52] transition-colors hover:bg-black/5 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:bg-white/5 dark:hover:text-[#EFE9DC]"
+          className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-xl px-2 text-xs font-medium text-ink-muted transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/5"
         >
           <span className="hidden sm:inline">Hide</span>
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[#464037] dark:text-[#CFC6B4]">
-        <strong className="font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+      <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-ink-2">
+        <strong className="font-semibold text-ink">
           TaNaCh
         </strong>{' '}
         is a Hebrew acronym for the three sections of Scripture — all 39 books in
         side-by-side English and Hebrew. Tap any{' '}
-        <span className="gloss-term font-medium text-[#1C1915] dark:text-[#EFE9DC]">
+        <span className="gloss-term font-medium text-ink">
           dotted word
         </span>{' '}
         for an instant definition, listen aloud, or turn on phonetic pronunciation.
@@ -132,31 +132,31 @@ export function BeginnerIntro({
             key={part.name}
             type="button"
             onClick={() => onOpenChapter(part.startBook, 1)}
-            className="group flex flex-col justify-between rounded-xl border border-[#E6E1D6] bg-white p-3.5 text-left transition-all hover:border-[#7A5622] active:scale-[0.99] dark:border-[#332E24] dark:bg-[#14120E] dark:hover:border-[#D4AD63]"
+            className="group flex flex-col justify-between rounded-xl border border-line bg-accent-fg p-3.5 text-left transition-all hover:border-accent active:scale-[0.99]"
           >
             <div>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-display text-base font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
-                  <span className="text-[#7A5622] dark:text-[#D4AD63]">
+                <span className="font-display text-base font-semibold text-ink">
+                  <span className="text-accent">
                     {part.letter}
                   </span>
                   {part.name.slice(1)}
                 </span>
                 <span
                   lang="he"
-                  className="font-hebrew text-sm text-[#645D52] dark:text-[#A99F8C]"
+                  className="font-hebrew text-sm text-ink-muted"
                 >
                   {part.he}
                 </span>
               </div>
-              <p className="mt-0.5 text-[11px] font-medium text-[#645D52] dark:text-[#A99F8C]">
+              <p className="mt-0.5 text-[11px] font-medium text-ink-muted">
                 {part.meta}
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#464037] dark:text-[#CFC6B4]">
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-2">
                 {part.desc}
               </p>
             </div>
-            <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#7A5622] group-hover:underline group-hover:underline-offset-4 dark:text-[#D4AD63]">
+            <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-accent group-hover:underline group-hover:underline-offset-4">
               <span>Open {part.startLabel}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
@@ -169,7 +169,7 @@ export function BeginnerIntro({
         <button
           type="button"
           onClick={() => onOpenChapter('Bereshit (Genesis)', 1)}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#7A5622] px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition-all hover:bg-[#644519] active:scale-[0.98] dark:bg-[#D4AD63] dark:text-[#19140A] dark:hover:bg-[#E0BE7B]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold whitespace-nowrap text-accent-fg transition-all hover:bg-accent-hover active:scale-[0.98]"
         >
           <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Start at Genesis 1</span>
@@ -183,14 +183,14 @@ export function BeginnerIntro({
           className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all active:scale-[0.98] sm:text-sm ${
             isBeginnerMode
               ? 'border-[#2F6F4E] bg-[#2F6F4E] text-white dark:border-[#3E8E65] dark:bg-[#3E8E65]'
-              : 'border-[#DFD8CA] bg-white text-[#1C1915] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]'
+              : 'border-line-strong bg-accent-fg text-ink hover:border-accent'
           }`}
         >
           {isBeginnerMode ? (
             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
           ) : (
             <Sparkles
-              className="h-4 w-4 shrink-0 text-[#7A5622] dark:text-[#D4AD63]"
+              className="h-4 w-4 shrink-0 text-accent"
               aria-hidden="true"
             />
           )}
@@ -202,13 +202,13 @@ export function BeginnerIntro({
         <button
           type="button"
           onClick={onOpenTour}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#DFD8CA] bg-white px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-[#464037] transition-all hover:border-[#7A5622] hover:text-[#1C1915] active:scale-[0.98] sm:text-sm dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#CFC6B4] dark:hover:border-[#D4AD63] dark:hover:text-[#EFE9DC]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line-strong bg-accent-fg px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-ink-2 transition-all hover:border-accent hover:text-ink active:scale-[0.98] sm:text-sm"
         >
           <Compass
-            className="h-4 w-4 shrink-0 text-[#7A5622] dark:text-[#D4AD63]"
+            className="h-4 w-4 shrink-0 text-accent"
             aria-hidden="true"
           />
-          <span>1-Min Tutorial</span>
+          <span>Take Beginner Tour</span>
         </button>
       </div>
     </section>

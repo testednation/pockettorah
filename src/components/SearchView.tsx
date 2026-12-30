@@ -9,6 +9,7 @@ import {
   Search,
   Sparkles,
   Sun,
+  Tag,
   X,
 } from 'lucide-react';
 import type {
@@ -43,6 +44,12 @@ import {
   getDailyInsight,
   searchTanach,
 } from '../data/tanachStore';
+import {
+  TOPIC_TAGS,
+  type LoadedTopicTagResult,
+  findMatchingTopicTags,
+  loadTopicTagVerses,
+} from '../data/topicTags';
 import { BeginnerIntro } from './BeginnerIntro';
 import { VerseCard } from './VerseCard';
 
@@ -130,6 +137,10 @@ export function SearchView({
   const [insightOffset, setInsightOffset] = useState(0);
   const [dailyInsight, setDailyInsight] = useState<DailyInsightData | null>(null);
   const [historyTab, setHistoryTab] = useState<'reads' | 'searches'>('reads');
+  const [activeTagId, setActiveTagId] = useState<string | null>(null);
+  const [tagLoading, setTagLoading] = useState(false);
+  const [tagResult, setTagResult] = useState<LoadedTopicTagResult | null>(null);
+  const [tagError, setTagError] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const composingRef = useRef(false);
@@ -146,6 +157,33 @@ export function SearchView({
     };
   }, [meta, insightOffset]);
 
+  // Load curated Topic Tag pesukim when a tag is active
+  useEffect(() => {
+    if (!meta || !activeTagId) {
+      setTagResult(null);
+      setTagError(null);
+      setTagLoading(false);
+      return;
+    }
+    let active = true;
+    setTagLoading(true);
+    setTagError(null);
+    loadTopicTagVerses(meta.books, activeTagId)
+      .then((res) => {
+        if (!active) return;
+        setTagResult(res);
+        setTagLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setTagError(err instanceof Error ? err.message : 'Unable to load topic verses');
+        setTagLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [meta, activeTagId]);
+
   // Keyboard shortcuts: / to focus search, Esc to clear
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -154,13 +192,14 @@ export function SearchView({
       if (ev.key === '/' && !inField) {
         ev.preventDefault();
         inputRef.current?.focus();
-      } else if (ev.key === 'Escape' && query) {
-        setQuery('');
+      } else if (ev.key === 'Escape') {
+        if (query) setQuery('');
+        else if (activeTagId) setActiveTagId(null);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [query]);
+  }, [query, activeTagId]);
 
   // Debounced live search
   useEffect(() => {
@@ -261,8 +300,42 @@ export function SearchView({
   }, [parasha]);
 
   const hasQuery = query.trim().length > 0;
+  const isTagView = Boolean(activeTagId) && !hasQuery;
   const allSectionsTotal =
     sectionCounts.torah + sectionCounts.neviim + sectionCounts.ketuvim;
+
+  const matchingTagsForQuery = useMemo(
+    () => (hasQuery ? findMatchingTopicTags(query) : []),
+    [hasQuery, query]
+  );
+
+  const filteredTagVerses = useMemo(() => {
+    if (!tagResult || !meta) return [];
+    return tagResult.verses.filter((v) => {
+      const book = meta.books[v.bi];
+      if (!book) return false;
+      if (sectionFilter && book.section !== sectionFilter) return false;
+      if (bookFilter && book.name !== bookFilter) return false;
+      return true;
+    });
+  }, [tagResult, meta, sectionFilter, bookFilter]);
+
+  const tagAllSectionsTotal = tagResult
+    ? tagResult.sectionCounts.torah +
+      tagResult.sectionCounts.neviim +
+      tagResult.sectionCounts.ketuvim
+    : 0;
+
+  const handleSelectTag = (tagId: string) => {
+    if (activeTagId === tagId && !hasQuery) {
+      setActiveTagId(null);
+      return;
+    }
+    setQuery('');
+    setSectionFilter('');
+    setBookFilter('');
+    setActiveTagId(tagId);
+  };
 
   const handleSectionChange = (sec: SectionId | '') => {
     setSectionFilter(sec);
@@ -275,7 +348,7 @@ export function SearchView({
   return (
     <div className="space-y-6">
       {/* Beginner Welcome Intro on arrival (dismissible, re-openable in Display settings) */}
-      {!hasQuery && !settings.introDismissed && (
+      {!hasQuery && !isTagView && !settings.introDismissed && (
         <BeginnerIntro
           settings={settings}
           onUpdateSettings={onUpdateSettings}
@@ -286,17 +359,25 @@ export function SearchView({
       )}
 
       {/* Search Box & Filters */}
-      <section aria-label="Search the Tanach" className="space-y-3">
+      <section
+        aria-label="Search the Tanach"
+        data-tour="search-bar"
+        className="space-y-3"
+      >
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#645D52] dark:text-[#A99F8C]"
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
             aria-hidden="true"
           />
           <input
             ref={inputRef}
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setQuery(val);
+              if (val.trim()) setActiveTagId(null);
+            }}
             onCompositionStart={() => {
               composingRef.current = true;
             }}
@@ -316,7 +397,7 @@ export function SearchView({
             }}
             placeholder="Search English or Hebrew… e.g. manna, משה, &quot;still waters&quot;"
             aria-label="Search the Tanach"
-            className="h-12 w-full rounded-2xl border border-[#DFD8CA] bg-white pr-11 pl-10 text-sm text-[#1C1915] shadow-xs transition-colors placeholder:text-[#8A8172] focus:border-[#7A5622] focus:outline-none sm:text-base dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] dark:placeholder:text-[#7D7362] dark:focus:border-[#D4AD63]"
+            className="h-12 w-full rounded-2xl border border-line-strong bg-surface pr-11 pl-10 text-sm text-ink shadow-xs transition-colors placeholder:text-ink-subtle focus:border-accent focus:outline-none sm:text-base"
           />
           {query && (
             <button
@@ -326,7 +407,7 @@ export function SearchView({
                 inputRef.current?.focus();
               }}
               aria-label="Clear search"
-              className="absolute top-1/2 right-1.5 flex min-h-[40px] min-w-[40px] -translate-y-1/2 items-center justify-center rounded-xl text-[#645D52] hover:bg-[#F2EDE2] dark:text-[#A99F8C] dark:hover:bg-[#27231B]"
+              className="absolute top-1/2 right-1.5 flex min-h-[40px] min-w-[40px] -translate-y-1/2 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-muted"
             >
               <X className="h-4 w-4" />
             </button>
@@ -339,7 +420,7 @@ export function SearchView({
             value={sectionFilter}
             onChange={(e) => handleSectionChange(e.target.value as SectionId | '')}
             aria-label="Filter by section"
-            className="h-11 rounded-xl border border-[#E6E1D6] bg-white px-3 text-xs font-medium text-[#1C1915] focus:border-[#7A5622] focus:outline-none sm:w-48 sm:text-sm dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] dark:focus:border-[#D4AD63]"
+            className="h-11 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:w-48 sm:text-sm"
           >
             <option value="">All sections</option>
             <option value="torah">Torah · תורה</option>
@@ -351,7 +432,7 @@ export function SearchView({
             value={bookFilter}
             onChange={(e) => setBookFilter(e.target.value)}
             aria-label="Filter by book"
-            className="h-11 rounded-xl border border-[#E6E1D6] bg-white px-3 text-xs font-medium text-[#1C1915] focus:border-[#7A5622] focus:outline-none sm:w-64 sm:text-sm dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#EFE9DC] dark:focus:border-[#D4AD63]"
+            className="h-11 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink focus:border-accent focus:outline-none sm:w-64 sm:text-sm"
           >
             <option value="">All 39 books · כל הספרים</option>
             {groupedBooks.map(([sec, list]) => (
@@ -368,23 +449,63 @@ export function SearchView({
             ))}
           </select>
 
-          <p className="col-span-2 hidden text-xs text-[#645D52] lg:ml-auto lg:block dark:text-[#A99F8C]">
-            Press <kbd className="rounded border border-[#DFD8CA] px-1.5 py-0.5 text-[11px] dark:border-[#332E24]">/</kbd> to search · Hebrew matches with or without vowels
+          <p className="col-span-2 hidden text-xs text-ink-muted lg:ml-auto lg:block">
+            Press <kbd className="rounded border border-line-strong px-1.5 py-0.5 text-[11px]">/</kbd> to search · Hebrew matches with or without vowels
           </p>
         </div>
 
+        {/* Topic Tags Bar — 1-tap curated pesukim collections */}
+        <div
+          aria-label="Study topic tags"
+          className="no-scrollbar -mx-1 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-1 pt-0.5 sm:flex-wrap"
+        >
+          <span className="mr-1 inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-accent">
+            <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Tags:</span>
+          </span>
+          {TOPIC_TAGS.map((tag) => {
+            const active = isTagView && activeTagId === tag.id;
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => handleSelectTag(tag.id)}
+                className={`flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
+                  active
+                    ? 'border-accent bg-accent text-accent-fg shadow-xs'
+                    : 'border-line bg-surface text-ink-2 hover:border-accent hover:text-accent'
+                }`}
+              >
+                <span>{tag.label}</span>
+                <span
+                  lang="he"
+                  className={`font-hebrew font-normal ${
+                    active ? 'text-accent-fg/85' : 'text-ink-muted'
+                  }`}
+                >
+                  {tag.hebrew}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* Example Search Chips — single-row horizontal touch scroller on mobile */}
-        {!hasQuery && (
+        {!hasQuery && !isTagView && (
           <div className="no-scrollbar -mx-1 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-1 pt-0.5 sm:flex-wrap">
-            <span className="mr-1 shrink-0 text-xs font-medium text-[#645D52] dark:text-[#A99F8C]">
+            <span className="mr-1 shrink-0 text-xs font-medium text-ink-muted">
               Try:
             </span>
             {EXAMPLE_SEARCHES.map((ex) => (
               <button
                 key={ex}
                 type="button"
-                onClick={() => setQuery(ex)}
-                className="min-h-[40px] shrink-0 rounded-xl border border-[#E6E1D6] bg-white px-3 py-1 text-xs font-medium whitespace-nowrap text-[#464037] transition-all active:scale-95 hover:border-[#7A5622] hover:text-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#CFC6B4] dark:hover:border-[#D4AD63] dark:hover:text-[#D4AD63]"
+                onClick={() => {
+                  setActiveTagId(null);
+                  setQuery(ex);
+                }}
+                className="min-h-[40px] shrink-0 rounded-xl border border-line bg-surface px-3 py-1 text-xs font-medium whitespace-nowrap text-ink-2 transition-all active:scale-95 hover:border-accent hover:text-accent"
               >
                 {ex}
               </button>
@@ -393,16 +514,40 @@ export function SearchView({
         )}
       </section>
 
-      {/* Active Search Results */}
+      {/* Active Search Results OR Active Topic Tag Collection */}
       {hasQuery ? (
         <section aria-label="Search results" className="space-y-3">
+          {/* Smart bridge when search query matches a curated topic tag */}
+          {matchingTagsForQuery.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface-alt px-4 py-3">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                <Tag className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <span>Curated topic tag:</span>
+              </span>
+              {matchingTagsForQuery.map((tag) => (
+                <button
+                  key={tag.id}
+                  type="button"
+                  onClick={() => handleSelectTag(tag.id)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-accent/40 bg-surface px-3 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-fg"
+                >
+                  <span>{tag.label}</span>
+                  <span className="tabular-nums opacity-80">
+                    ({tag.refs.length} pesukim)
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Interactive Section Filter Bar */}
           {!searchError && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div
                 role="tablist"
                 aria-label="Filter search results by section"
-                className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-[#F2EDE2] p-1 dark:bg-[#27231B]"
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-surface-muted p-1"
               >
                 {(
                   [
@@ -422,8 +567,8 @@ export function SearchView({
                       onClick={() => handleSectionChange(tab.id)}
                       className={`flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors ${
                         active
-                          ? 'bg-white text-[#1C1915] shadow-xs dark:bg-[#1D1A14] dark:text-[#EFE9DC]'
-                          : 'text-[#645D52] hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]'
+                          ? 'bg-surface text-ink shadow-xs'
+                          : 'text-ink-muted hover:text-ink'
                       }`}
                     >
                       <span>{tab.label}</span>
@@ -431,8 +576,8 @@ export function SearchView({
                         <span
                           className={`tabular-nums text-[11px] ${
                             active
-                              ? 'text-[#7A5622] dark:text-[#D4AD63]'
-                              : 'text-[#8A8172] dark:text-[#7D7362]'
+                              ? 'text-accent'
+                              : 'text-ink-subtle'
                           }`}
                         >
                           {tab.count.toLocaleString()}
@@ -447,7 +592,7 @@ export function SearchView({
                 <button
                   type="button"
                   onClick={() => setBookFilter('')}
-                  className="min-h-[36px] text-xs font-medium text-[#7A5622] underline decoration-dotted underline-offset-4 hover:text-[#5B3E15] dark:text-[#D4AD63]"
+                  className="min-h-[36px] text-xs font-medium text-accent underline decoration-dotted underline-offset-4 hover:text-accent-hover"
                 >
                   Clear book filter ({meta ? shortOf(meta.books.find((b) => b.name === bookFilter) || { short: '', name: bookFilter }) : bookFilter.split(' (')[0]})
                 </button>
@@ -455,7 +600,7 @@ export function SearchView({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#645D52] dark:text-[#A99F8C]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-muted">
             <span className="tabular-nums">
               {searching
                 ? 'Searching Tanach…'
@@ -480,20 +625,20 @@ export function SearchView({
           </div>
 
           {searchError ? (
-            <div className="rounded-2xl border border-[#A33333]/30 bg-white p-6 text-center dark:bg-[#1D1A14]">
+            <div className="rounded-2xl border border-[#A33333]/30 bg-surface p-6 text-center">
               <p className="font-display text-base font-semibold text-[#A33333] dark:text-[#E08080]">
                 Could not load search index
               </p>
-              <p className="mt-1 text-xs text-[#645D52] dark:text-[#A99F8C]">
+              <p className="mt-1 text-xs text-ink-muted">
                 {searchError}
               </p>
             </div>
           ) : !searching && results.length === 0 ? (
-            <div className="rounded-2xl border border-[#E6E1D6] bg-white p-8 text-center dark:border-[#332E24] dark:bg-[#1D1A14]">
-              <p className="font-display text-base font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+            <div className="rounded-2xl border border-line bg-surface p-8 text-center">
+              <p className="font-display text-base font-semibold text-ink">
                 No results · אין תוצאות
               </p>
-              <p className="mt-1 text-sm text-[#645D52] dark:text-[#A99F8C]">
+              <p className="mt-1 text-sm text-ink-muted">
                 {sectionFilter && allSectionsTotal > 0
                   ? `No verses matched in ${GROUP_NAME[sectionFilter]}, though ${allSectionsTotal.toLocaleString()} matched elsewhere in the Tanach.`
                   : 'Try fewer words, another spelling, or Hebrew without vowels.'}
@@ -505,7 +650,7 @@ export function SearchView({
                     setSectionFilter('');
                     setBookFilter('');
                   }}
-                  className="mt-4 inline-flex min-h-[40px] items-center rounded-xl border border-[#DFD8CA] bg-[#FAF8F3] px-4 text-xs font-semibold text-[#7A5622] transition-colors hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#27231B] dark:text-[#D4AD63] dark:hover:border-[#D4AD63]"
+                  className="mt-4 inline-flex min-h-[40px] items-center rounded-xl border border-line-strong bg-canvas px-4 text-xs font-semibold text-accent transition-colors hover:border-accent"
                 >
                   {allSectionsTotal > 0 && !bookFilter
                     ? `Show all ${allSectionsTotal.toLocaleString()} results across Tanach`
@@ -558,6 +703,201 @@ export function SearchView({
             </div>
           )}
         </section>
+      ) : isTagView ? (
+        <section aria-label="Topic tag verses" className="space-y-4">
+          {/* Topic Overview Header */}
+          {tagResult && (
+            <div className="rounded-2xl border border-line bg-surface-alt p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-accent">
+                      <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Topic Tag · נושא</span>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">
+                      {tagAllSectionsTotal} pesukim across Tanach
+                    </span>
+                  </div>
+                  <h2 className="font-display mt-2 text-xl font-semibold text-ink sm:text-2xl">
+                    {tagResult.tag.label}{' '}
+                    <span
+                      lang="he"
+                      className="font-hebrew font-normal text-ink-muted"
+                    >
+                      · {tagResult.tag.hebrew}
+                    </span>
+                  </h2>
+                  <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-ink-2">
+                    {tagResult.tag.description}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTagId(null);
+                    setSectionFilter('');
+                    setBookFilter('');
+                  }}
+                  aria-label="Close topic tag"
+                  className="flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-ink-muted transition-colors hover:border-accent hover:text-ink"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Close tag</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Section Filter Tabs for Active Tag */}
+          {!tagError && tagResult && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div
+                role="tablist"
+                aria-label="Filter topic verses by section"
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-surface-muted p-1"
+              >
+                {(
+                  [
+                    { id: '' as const, label: 'All', count: tagAllSectionsTotal },
+                    { id: 'torah' as const, label: 'Torah', count: tagResult.sectionCounts.torah },
+                    { id: 'neviim' as const, label: "Nevi'im", count: tagResult.sectionCounts.neviim },
+                    { id: 'ketuvim' as const, label: 'Ketuvim', count: tagResult.sectionCounts.ketuvim },
+                  ] as const
+                ).map((tab) => {
+                  const active = sectionFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id || 'all'}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSectionChange(tab.id)}
+                      className={`flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors ${
+                        active
+                          ? 'bg-surface text-ink shadow-xs'
+                          : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      <span
+                        className={`tabular-nums text-[11px] ${
+                          active ? 'text-accent' : 'text-ink-subtle'
+                        }`}
+                      >
+                        {tab.count.toLocaleString()}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {bookFilter && (
+                <button
+                  type="button"
+                  onClick={() => setBookFilter('')}
+                  className="min-h-[36px] text-xs font-medium text-accent underline decoration-dotted underline-offset-4 hover:text-accent-hover"
+                >
+                  Clear book filter (
+                  {meta
+                    ? shortOf(
+                        meta.books.find((b) => b.name === bookFilter) || {
+                          short: '',
+                          name: bookFilter,
+                        }
+                      )
+                    : bookFilter.split(' (')[0]}
+                  )
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Status line */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-muted">
+            <span className="tabular-nums">
+              {tagLoading
+                ? 'Loading pesukim…'
+                : tagError
+                ? 'Unable to load verses'
+                : `${filteredTagVerses.length} ${
+                    filteredTagVerses.length === 1 ? 'pasuk' : 'pesukim'
+                  }${sectionFilter ? ` in ${GROUP_NAME[sectionFilter]}` : ''}`}
+            </span>
+            {!tagLoading && filteredTagVerses.length > 0 && (
+              <span>Tap any verse reference to open in reader</span>
+            )}
+          </div>
+
+          {tagError ? (
+            <div className="rounded-2xl border border-[#A33333]/30 bg-surface p-6 text-center">
+              <p className="font-display text-base font-semibold text-[#A33333] dark:text-[#E08080]">
+                Could not load topic verses
+              </p>
+              <p className="mt-1 text-xs text-ink-muted">{tagError}</p>
+            </div>
+          ) : tagLoading ? (
+            <div className="space-y-3">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-32 animate-pulse rounded-2xl border border-line bg-surface p-5"
+                />
+              ))}
+            </div>
+          ) : filteredTagVerses.length === 0 ? (
+            <div className="rounded-2xl border border-line bg-surface p-8 text-center">
+              <p className="font-display text-base font-semibold text-ink">
+                No verses in this filter
+              </p>
+              <p className="mt-1 text-sm text-ink-muted">
+                This topic has {tagAllSectionsTotal} curated pesukim across other sections of the Tanach.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSectionFilter('');
+                  setBookFilter('');
+                }}
+                className="mt-4 inline-flex min-h-[40px] items-center rounded-xl border border-line-strong bg-canvas px-4 text-xs font-semibold text-accent transition-colors hover:border-accent"
+              >
+                Show all {tagAllSectionsTotal} pesukim
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {meta &&
+                filteredTagVerses.map((v) => {
+                  const book = meta.books[v.bi];
+                  if (!book) return null;
+                  const bmKey = `${book.name}|${v.ch}:${v.vs}`;
+                  return (
+                    <VerseCard
+                      key={`tag:${v.bi}:${v.ch}:${v.vs}`}
+                      verse={v}
+                      book={book}
+                      books={meta.books}
+                      settings={settings}
+                      saved={Boolean(bookmarks[bmKey])}
+                      highlightColor={highlights[bmKey]}
+                      note={notes[bmKey]}
+                      xrefs={xrefs[`${v.bi}:${v.ch}:${v.vs}`]}
+                      openChapterOnRef
+                      onToggleBookmark={onToggleBookmark}
+                      onSetHighlight={onSetHighlight}
+                      onSaveNote={onSaveNote}
+                      onCopyVerse={onCopyVerse}
+                      onShareImage={onShareImage}
+                      onOpenChapter={onOpenChapter}
+                      onSelectGlossaryTerm={onSelectGlossaryTerm}
+                    />
+                  );
+                })}
+            </div>
+          )}
+        </section>
       ) : (
         /* Discovery Home: Weekly Parasha + Starter Chapters + Verse of the Day */
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -566,10 +906,11 @@ export function SearchView({
             {parasha && (
               <section
                 aria-label="This week's Torah portion"
-                className="rounded-2xl border border-[#E6E1D6] bg-white p-5 dark:border-[#332E24] dark:bg-[#1D1A14]"
+                data-tour="parasha-card"
+                className="rounded-2xl border border-line bg-surface p-5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#645D52] dark:text-[#A99F8C]">
-                  <span className="flex items-center gap-1.5 font-medium text-[#7A5622] dark:text-[#D4AD63]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                  <span className="flex items-center gap-1.5 font-medium text-accent">
                     <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                     This week&apos;s reading ·{' '}
                     <span lang="he" className="font-hebrew">
@@ -581,10 +922,10 @@ export function SearchView({
 
                 {parasha.type === 'holiday' ? (
                   <div className="mt-3">
-                    <h2 className="font-display text-xl font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                    <h2 className="font-display text-xl font-semibold text-ink">
                       {parasha.holiday}
                     </h2>
-                    <p className="mt-1 text-sm text-[#645D52] dark:text-[#A99F8C]">
+                    <p className="mt-1 text-sm text-ink-muted">
                       Festival reading this Shabbat ·{' '}
                       <span lang="he" className="font-hebrew">
                         קריאת החג
@@ -593,16 +934,16 @@ export function SearchView({
                   </div>
                 ) : (
                   <div className="mt-3">
-                    <h2 className="font-display text-xl font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                    <h2 className="font-display text-xl font-semibold text-ink">
                       {parasha.ids.map((id) => PARSHA[id][0]).join('–')}{' '}
                       <span
                         lang="he"
-                        className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]"
+                        className="font-hebrew font-normal text-ink-muted"
                       >
                         · {parasha.ids.map((id) => PARSHA[id][1]).join('–')}
                       </span>
                     </h2>
-                    <p className="mt-1 text-sm text-[#645D52] dark:text-[#A99F8C]">
+                    <p className="mt-1 text-sm text-ink-muted">
                       {parashaRange(parasha.ids)}
                     </p>
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -612,7 +953,7 @@ export function SearchView({
                           const first = PARSHA[parasha.ids[0]];
                           onOpenChapter(P_BOOKS[first[2]], first[3], first[4]);
                         }}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#7A5622] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#644519] dark:bg-[#D4AD63] dark:text-[#19140A] dark:hover:bg-[#E0BE7B]"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
                       >
                         <span>Read portion</span>
                         <span lang="he" className="font-hebrew font-normal">
@@ -626,7 +967,7 @@ export function SearchView({
                         onClick={() =>
                           onUpdateSettings({ israelSchedule: !settings.israelSchedule })
                         }
-                        className="min-h-[44px] px-2 text-xs font-medium text-[#645D52] underline decoration-dotted underline-offset-4 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]"
+                        className="min-h-[44px] px-2 text-xs font-medium text-ink-muted underline decoration-dotted underline-offset-4 hover:text-ink"
                       >
                         {settings.israelSchedule ? 'Israel · ישראל' : 'Diaspora · חו״ל'}
                       </button>
@@ -639,13 +980,13 @@ export function SearchView({
             {/* Recent Reads & Search History */}
             <section
               aria-label="Recent reads and search history"
-              className="rounded-2xl border border-[#E6E1D6] bg-white p-5 dark:border-[#332E24] dark:bg-[#1D1A14]"
+              className="rounded-2xl border border-line bg-surface p-5"
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div
                   role="tablist"
                   aria-label="History sections"
-                  className="inline-flex items-center rounded-xl bg-[#F2EDE2] p-1 dark:bg-[#27231B]"
+                  className="inline-flex items-center rounded-xl bg-surface-muted p-1"
                 >
                   <button
                     type="button"
@@ -656,11 +997,11 @@ export function SearchView({
                     onClick={() => setHistoryTab('reads')}
                     className={`flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors ${
                       historyTab === 'reads'
-                        ? 'bg-white text-[#1C1915] shadow-xs dark:bg-[#1D1A14] dark:text-[#EFE9DC]'
-                        : 'text-[#645D52] hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]'
+                        ? 'bg-surface text-ink shadow-xs'
+                        : 'text-ink-muted hover:text-ink'
                     }`}
                   >
-                    <History className="h-3.5 w-3.5 shrink-0 text-[#7A5622] dark:text-[#D4AD63]" aria-hidden="true" />
+                    <History className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                     <span>Recent Reads</span>
                   </button>
                   <button
@@ -672,11 +1013,11 @@ export function SearchView({
                     onClick={() => setHistoryTab('searches')}
                     className={`flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors ${
                       historyTab === 'searches'
-                        ? 'bg-white text-[#1C1915] shadow-xs dark:bg-[#1D1A14] dark:text-[#EFE9DC]'
-                        : 'text-[#645D52] hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]'
+                        ? 'bg-surface text-ink shadow-xs'
+                        : 'text-ink-muted hover:text-ink'
                     }`}
                   >
-                    <Search className="h-3.5 w-3.5 shrink-0 text-[#7A5622] dark:text-[#D4AD63]" aria-hidden="true" />
+                    <Search className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                     <span>Search History</span>
                   </button>
                 </div>
@@ -685,7 +1026,7 @@ export function SearchView({
                   <button
                     type="button"
                     onClick={onClearRecentReads}
-                    className="min-h-[36px] px-1.5 text-xs font-medium text-[#645D52] underline decoration-dotted underline-offset-4 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]"
+                    className="min-h-[36px] px-1.5 text-xs font-medium text-ink-muted underline decoration-dotted underline-offset-4 hover:text-ink"
                   >
                     Clear
                   </button>
@@ -695,7 +1036,7 @@ export function SearchView({
                   <button
                     type="button"
                     onClick={onClearSearchHistory}
-                    className="min-h-[36px] px-1.5 text-xs font-medium text-[#645D52] underline decoration-dotted underline-offset-4 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]"
+                    className="min-h-[36px] px-1.5 text-xs font-medium text-ink-muted underline decoration-dotted underline-offset-4 hover:text-ink"
                   >
                     Clear
                   </button>
@@ -709,11 +1050,11 @@ export function SearchView({
                   aria-labelledby="tab-recent-reads"
                 >
                   {recentReads.length === 0 ? (
-                    <p className="text-xs leading-relaxed text-[#645D52] dark:text-[#A99F8C]">
+                    <p className="text-xs leading-relaxed text-ink-muted">
                       Chapters you open will appear here so you can jump right back to where you left off.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#F0ECE2] dark:divide-[#2B261D]">
+                    <div className="divide-y divide-divider">
                       {recentReads.map((item) => {
                         const book = meta ? findBook(meta.books, item.bookName) : undefined;
                         const displayTitle = book ? shortOf(book) : item.bookName.split(' (')[0];
@@ -725,23 +1066,23 @@ export function SearchView({
                             key={`${item.bookName}:${item.ch}`}
                             type="button"
                             onClick={() => onOpenChapter(item.bookName, item.ch)}
-                            className="flex min-h-[52px] w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:text-[#7A5622] dark:hover:text-[#D4AD63]"
+                            className="flex min-h-[52px] w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:text-accent"
                           >
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                              <p className="truncate text-sm font-semibold text-ink">
                                 {displayTitle}{' '}
                                 <span className="tabular-nums">{item.ch}</span>
                                 {book?.hebrew && (
                                   <span
                                     lang="he"
-                                    className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]"
+                                    className="font-hebrew font-normal text-ink-muted"
                                   >
                                     {' '}
                                     · {book.hebrew}
                                   </span>
                                 )}
                               </p>
-                              <p className="truncate text-xs text-[#645D52] dark:text-[#A99F8C]">
+                              <p className="truncate text-xs text-ink-muted">
                                 {secLabel}
                                 {book ? (
                                   <>
@@ -755,7 +1096,7 @@ export function SearchView({
                               </p>
                             </div>
                             <ArrowRight
-                              className="h-4 w-4 shrink-0 text-[#A99F8C]"
+                              className="h-4 w-4 shrink-0 text-ink-subtle"
                               aria-hidden="true"
                             />
                           </button>
@@ -771,11 +1112,11 @@ export function SearchView({
                   aria-labelledby="tab-search-history"
                 >
                   {searchHistory.length === 0 ? (
-                    <p className="text-xs leading-relaxed text-[#645D52] dark:text-[#A99F8C]">
+                    <p className="text-xs leading-relaxed text-ink-muted">
                       Queries you search will appear here so you can revisit previous searches in one tap.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#F0ECE2] dark:divide-[#2B261D]">
+                    <div className="divide-y divide-divider">
                       {searchHistory.map((item, idx) => {
                         const matchedBook = item.book && meta ? findBook(meta.books, item.book) : undefined;
                         const scopeLabel = matchedBook
@@ -798,13 +1139,13 @@ export function SearchView({
                                 setQuery(item.query);
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                               }}
-                              className="flex min-h-[48px] min-w-0 flex-1 items-center justify-between gap-3 py-1.5 text-left transition-colors hover:text-[#7A5622] dark:hover:text-[#D4AD63]"
+                              className="flex min-h-[48px] min-w-0 flex-1 items-center justify-between gap-3 py-1.5 text-left transition-colors hover:text-accent"
                             >
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                                <p className="truncate text-sm font-semibold text-ink">
                                   {item.query}
                                 </p>
-                                <p className="truncate text-xs text-[#645D52] dark:text-[#A99F8C]">
+                                <p className="truncate text-xs text-ink-muted">
                                   <span>{scopeLabel}</span>
                                   {typeof item.resultCount === 'number' && (
                                     <>
@@ -822,7 +1163,7 @@ export function SearchView({
                                 </p>
                               </div>
                               <ArrowRight
-                                className="h-4 w-4 shrink-0 text-[#A99F8C]"
+                                className="h-4 w-4 shrink-0 text-ink-subtle"
                                 aria-hidden="true"
                               />
                             </button>
@@ -832,7 +1173,7 @@ export function SearchView({
                               onClick={() => onRemoveSearchHistoryItem(idx)}
                               aria-label={`Remove ${item.query} from search history`}
                               title="Remove query"
-                              className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl text-[#8A8172] transition-colors hover:bg-[#F2EDE2] hover:text-[#1C1915] dark:text-[#7D7362] dark:hover:bg-[#27231B] dark:hover:text-[#EFE9DC]"
+                              className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
                             >
                               <X className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -848,40 +1189,40 @@ export function SearchView({
             {/* Good Places to Start */}
             <section
               aria-label="Starter chapters"
-              className="rounded-2xl border border-[#E6E1D6] bg-white p-5 dark:border-[#332E24] dark:bg-[#1D1A14]"
+              className="rounded-2xl border border-line bg-surface p-5"
             >
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                <h2 className="font-display text-base font-semibold text-ink">
                   Good places to start ·{' '}
-                  <span lang="he" className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]">
+                  <span lang="he" className="font-hebrew font-normal text-ink-muted">
                     התחלה טובה
                   </span>
                 </h2>
               </div>
-              <div className="divide-y divide-[#F0ECE2] dark:divide-[#2B261D]">
+              <div className="divide-y divide-divider">
                 {STARTER_PICKS.map((pick) => (
                   <button
                     key={pick.label}
                     type="button"
                     onClick={() => onOpenChapter(pick.book, pick.ch)}
-                    className="flex min-h-[52px] w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:text-[#7A5622] dark:hover:text-[#D4AD63]"
+                    className="flex min-h-[52px] w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:text-accent"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                      <p className="truncate text-sm font-semibold text-ink">
                         {pick.label}{' '}
                         <span
                           lang="he"
-                          className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]"
+                          className="font-hebrew font-normal text-ink-muted"
                         >
                           · {pick.he}
                         </span>
                       </p>
-                      <p className="truncate text-xs text-[#645D52] dark:text-[#A99F8C]">
+                      <p className="truncate text-xs text-ink-muted">
                         {pick.why}
                       </p>
                     </div>
                     <ArrowRight
-                      className="h-4 w-4 shrink-0 text-[#A99F8C]"
+                      className="h-4 w-4 shrink-0 text-ink-subtle"
                       aria-hidden="true"
                     />
                   </button>
@@ -895,11 +1236,12 @@ export function SearchView({
             {/* Daily Insight Card */}
             <section
               aria-label="Daily insight"
-              className="rounded-2xl border border-[#E6E1D6] bg-[#F7F3EA] p-5 dark:border-[#332E24] dark:bg-[#1A1610]"
+              data-tour="daily-insight"
+              className="rounded-2xl border border-line bg-surface-alt p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#645D52] dark:text-[#A99F8C]">
-                  <span className="flex items-center gap-1.5 font-semibold text-[#7A5622] dark:text-[#D4AD63]">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                  <span className="flex items-center gap-1.5 font-semibold text-accent">
                     <Sun className="h-3.5 w-3.5" aria-hidden="true" />
                     Daily Insight ·{' '}
                     <span lang="he" className="font-hebrew font-normal">
@@ -919,7 +1261,7 @@ export function SearchView({
                   onClick={() => setInsightOffset((n) => n + 1)}
                   title="Show another inspirational quote"
                   aria-label="Show another inspirational quote"
-                  className="flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#DFD8CA] bg-white px-2.5 text-xs font-medium text-[#464037] transition-colors hover:border-[#7A5622] hover:text-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#CFC6B4] dark:hover:border-[#D4AD63] dark:hover:text-[#D4AD63]"
+                  className="flex min-h-[36px] items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-2.5 text-xs font-medium text-ink-2 transition-colors hover:border-accent hover:text-accent"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Another</span>
@@ -928,21 +1270,21 @@ export function SearchView({
 
               {dailyInsight ? (
                 <div className="mt-3.5 space-y-3">
-                  <blockquote className="font-display text-lg leading-snug font-medium text-[#1C1915] sm:text-xl dark:text-[#EFE9DC]">
+                  <blockquote className="font-display text-lg leading-snug font-medium text-ink sm:text-xl">
                     &ldquo;{dailyInsight.verse.en}&rdquo;
                   </blockquote>
 
                   <p
                     lang="he"
                     dir="rtl"
-                    className="font-hebrew text-right text-lg leading-loose text-[#464037] dark:text-[#D8CFC0]"
+                    className="font-hebrew text-right text-lg leading-loose text-ink-2"
                   >
                     {settings.cantillation
                       ? dailyInsight.verse.he
                       : stripCantillation(dailyInsight.verse.he)}
                   </p>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E1D6] pt-3 dark:border-[#2E2920]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                     <button
                       type="button"
                       onClick={() =>
@@ -952,7 +1294,7 @@ export function SearchView({
                           dailyInsight.verse.vs
                         )
                       }
-                      className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#7A5622] hover:underline hover:underline-offset-4 dark:text-[#D4AD63]"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-accent hover:underline hover:underline-offset-4"
                     >
                       <span>
                         {shortOf(dailyInsight.book)} {dailyInsight.verse.ch}:
@@ -974,7 +1316,7 @@ export function SearchView({
                         }
                         title="Copy quote"
                         aria-label="Copy daily insight"
-                        className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-[#645D52] transition-colors hover:bg-white hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:bg-[#27231B] dark:hover:text-[#EFE9DC]"
+                        className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
                       >
                         <Copy className="h-4 w-4" />
                       </button>
@@ -993,8 +1335,8 @@ export function SearchView({
                             aria-pressed={saved}
                             className={`flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl transition-colors ${
                               saved
-                                ? 'bg-[#7A5622]/15 text-[#7A5622] dark:bg-[#D4AD63]/20 dark:text-[#D4AD63]'
-                                : 'text-[#645D52] hover:bg-white hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:bg-[#27231B] dark:hover:text-[#EFE9DC]'
+                                ? 'bg-accent/15 text-accent'
+                                : 'text-ink-muted hover:bg-surface-hover hover:text-ink'
                             }`}
                           >
                             <Bookmark
@@ -1008,7 +1350,7 @@ export function SearchView({
                   </div>
                 </div>
               ) : (
-                <p className="mt-3 text-sm text-[#645D52] dark:text-[#A99F8C]">
+                <p className="mt-3 text-sm text-ink-muted">
                   Loading daily insight…
                 </p>
               )}
@@ -1017,14 +1359,14 @@ export function SearchView({
             {/* Verse of the Day */}
             <section aria-label="Verse of the day" className="space-y-3">
               <div className="flex items-center justify-between px-1">
-                <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#7A5622] dark:text-[#D4AD63]">
+                <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-accent">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   Verse of the day ·{' '}
                   <span lang="he" className="font-hebrew font-normal">
                     פסוק היום
                   </span>
                 </span>
-                <span className="tabular-nums text-xs text-[#645D52] dark:text-[#A99F8C]">
+                <span className="tabular-nums text-xs text-ink-muted">
                   {new Date().toISOString().slice(0, 10)}
                 </span>
               </div>
@@ -1061,13 +1403,13 @@ export function SearchView({
                   onSelectGlossaryTerm={onSelectGlossaryTerm}
                 />
               ) : (
-                <div className="rounded-2xl border border-[#E6E1D6] bg-white p-6 text-sm text-[#645D52] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#A99F8C]">
+                <div className="rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted">
                   Loading daily verse…
                 </div>
               )}
 
               {meta && (
-                <p className="px-1 text-xs text-[#645D52] dark:text-[#A99F8C]">
+                <p className="px-1 text-xs text-ink-muted">
                   {meta.books.length} books · {meta.totalVerses.toLocaleString()} verses ·
                   Torah (5 books of Moses), Nevi&apos;im (Prophets), and Ketuvim (Writings)
                 </p>

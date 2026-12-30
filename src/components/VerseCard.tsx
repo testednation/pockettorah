@@ -41,7 +41,7 @@ const HIGHLIGHT_OPTIONS: {
   {
     id: 'gold',
     label: 'Amber',
-    swatchClass: 'bg-[#E8C563] border-[#B89028] dark:bg-[#D4AD63] dark:border-[#E7C682]',
+    swatchClass: 'bg-[#E8C563] border-[#B89028] dark:border-[#E7C682]',
     cardClass:
       'bg-[#FDF7DF] border-[#DFC478] dark:bg-[#2A2313] dark:border-[#7B622C]',
   },
@@ -315,14 +315,14 @@ export function VerseCard({
       className={`rounded-2xl border p-4 transition-colors sm:p-5 ${
         activeHighlight
           ? activeHighlight.cardClass
-          : 'border-[#E6E1D6] bg-white dark:border-[#332E24] dark:bg-[#1D1A14]'
+          : 'border-line bg-surface'
       } ${
         openChapterOnRef
-          ? 'cursor-pointer hover:border-[#7A5622]/55 dark:hover:border-[#D4AD63]/55'
+          ? 'cursor-pointer hover:border-accent/55'
           : ''
       } ${
         isSpeaking || isHighlightedVerse
-          ? 'ring-2 ring-[#7A5622]/25 dark:ring-[#D4AD63]/25'
+          ? 'ring-2 ring-accent/25'
           : ''
       }`}
     >
@@ -331,11 +331,11 @@ export function VerseCard({
         <div
           role="toolbar"
           aria-label="Choose verse highlight color"
-          className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFD8CA] bg-white/95 p-2.5 shadow-sm dark:border-[#3A3429] dark:bg-[#16130E]/95"
+          className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line-strong bg-white/95 p-2.5 shadow-sm"
         >
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 flex items-center gap-1 px-1 text-xs font-semibold text-[#645D52] dark:text-[#A99F8C]">
-              <Highlighter className="h-3.5 w-3.5 text-[#7A5622] dark:text-[#D4AD63]" />
+            <span className="mr-1 flex items-center gap-1 px-1 text-xs font-semibold text-ink-muted">
+              <Highlighter className="h-3.5 w-3.5 text-accent" />
               <span>Highlight:</span>
             </span>
 
@@ -352,8 +352,8 @@ export function VerseCard({
                   aria-pressed={selected}
                   className={`flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
                     selected
-                      ? 'border-[#1C1915] bg-[#FAF8F3] text-[#1C1915] dark:border-[#EFE9DC] dark:bg-[#262118] dark:text-[#EFE9DC]'
-                      : 'border-[#E6E1D6] bg-white text-[#464037] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#CFC6B4] dark:hover:border-[#D4AD63]'
+                      ? 'border-ink bg-canvas text-ink'
+                      : 'border-line bg-surface text-ink-2 hover:border-accent'
                   }`}
                 >
                   <span
@@ -373,7 +373,7 @@ export function VerseCard({
                   onSetHighlight(book, verse, null);
                   setPickerOpen(false);
                 }}
-                className="flex min-h-[38px] items-center gap-1 rounded-lg border border-[#E6E1D6] px-2.5 text-xs font-medium text-[#A33333] hover:border-[#A33333] dark:border-[#332E24] dark:text-[#E08080]"
+                className="flex min-h-[38px] items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-medium text-[#A33333] hover:border-[#A33333] dark:text-[#E08080]"
               >
                 <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear</span>
@@ -385,7 +385,7 @@ export function VerseCard({
             type="button"
             onClick={() => setPickerOpen(false)}
             aria-label="Close highlight picker"
-            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-[#645D52] hover:bg-[#F2EDE2] dark:text-[#A99F8C] dark:hover:bg-[#27231B]"
+            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted"
           >
             <X className="h-4 w-4" />
           </button>
@@ -395,38 +395,38 @@ export function VerseCard({
       {/* Top metadata & actions row — zero pills, clean typographic separators */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-black/8 pb-2.5 dark:border-white/8">
         <div className="flex min-w-0 items-center gap-2 text-xs sm:text-sm">
-          <span className="tabular-nums inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-[#7A5622] px-2 text-xs font-bold text-white dark:bg-[#D4AD63] dark:text-[#19140A]">
+          <span className="tabular-nums inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-accent px-2 text-xs font-bold text-accent-fg">
             {verse.vs}
           </span>
           {openChapterOnRef ? (
             <button
               type="button"
               onClick={() => onOpenChapter(book.name, verse.ch, verse.vs)}
-              className="truncate font-semibold text-[#1C1915] underline decoration-dotted underline-offset-4 hover:text-[#7A5622] dark:text-[#EFE9DC] dark:hover:text-[#D4AD63]"
+              className="truncate font-semibold text-ink underline decoration-dotted underline-offset-4 hover:text-accent"
             >
               {refTitle}
             </button>
           ) : (
-            <span className="truncate font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+            <span className="truncate font-semibold text-ink">
               {refTitle}
             </span>
           )}
-          <span aria-hidden="true" className="text-[#A99F8C]">
+          <span aria-hidden="true" className="text-ink-subtle">
             ·
           </span>
-          <span className="truncate text-[#645D52] dark:text-[#A99F8C]">
+          <span className="truncate text-ink-muted">
             {secLabel}
           </span>
           {activeHighlight && onSetHighlight && (
             <>
-              <span aria-hidden="true" className="text-[#A99F8C]">
+              <span aria-hidden="true" className="text-ink-subtle">
                 ·
               </span>
               <button
                 type="button"
                 onClick={() => setPickerOpen((o) => !o)}
                 title="Change or remove highlight"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#645D52] hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]"
+                className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink"
               >
                 <span
                   className={`h-2.5 w-2.5 rounded-full border ${activeHighlight.swatchClass}`}
@@ -448,8 +448,8 @@ export function VerseCard({
               aria-pressed={pickerOpen || Boolean(highlightColor)}
               className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl transition-all active:scale-95 ${
                 highlightColor || pickerOpen
-                  ? 'bg-[#7A5622]/12 text-[#7A5622] dark:bg-[#D4AD63]/15 dark:text-[#D4AD63]'
-                  : 'text-[#645D52] hover:bg-black/5 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:bg-white/5 dark:hover:text-[#EFE9DC]'
+                  ? 'bg-accent/12 text-accent'
+                  : 'text-ink-muted hover:bg-black/5 hover:text-ink dark:hover:bg-white/5'
               }`}
             >
               <Highlighter className="h-4 w-4" />
@@ -461,7 +461,7 @@ export function VerseCard({
             onClick={handleCopy}
             title="Copy verse"
             aria-label="Copy verse"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-xs font-medium text-[#645D52] transition-all active:scale-95 hover:bg-black/5 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:bg-white/5 dark:hover:text-[#EFE9DC]"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-xs font-medium text-ink-muted transition-all active:scale-95 hover:bg-black/5 hover:text-ink dark:hover:bg-white/5"
           >
             {copied ? (
               <Check className="h-4 w-4 text-[#2F6F4E] dark:text-[#6EE7B7]" />
@@ -475,7 +475,7 @@ export function VerseCard({
             onClick={() => onShareImage(book, verse)}
             title="Save verse as image"
             aria-label="Save verse as image"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-xs font-medium text-[#645D52] transition-all active:scale-95 hover:bg-black/5 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:bg-white/5 dark:hover:text-[#EFE9DC]"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-xs font-medium text-ink-muted transition-all active:scale-95 hover:bg-black/5 hover:text-ink dark:hover:bg-white/5"
           >
             <ImageIcon className="h-4 w-4" />
           </button>
@@ -492,8 +492,8 @@ export function VerseCard({
               aria-pressed={noteOpen || Boolean(note)}
               className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl transition-all active:scale-95 ${
                 note || noteOpen
-                  ? 'bg-[#7A5622]/12 text-[#7A5622] dark:bg-[#D4AD63]/15 dark:text-[#D4AD63]'
-                  : 'text-[#645D52] hover:bg-black/5 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:bg-white/5 dark:hover:text-[#EFE9DC]'
+                  ? 'bg-accent/12 text-accent'
+                  : 'text-ink-muted hover:bg-black/5 hover:text-ink dark:hover:bg-white/5'
               }`}
             >
               <StickyNote className="h-4 w-4" />
@@ -508,8 +508,8 @@ export function VerseCard({
             aria-pressed={saved}
             className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl transition-all active:scale-95 ${
               saved
-                ? 'bg-[#7A5622]/12 text-[#7A5622] dark:bg-[#D4AD63]/15 dark:text-[#D4AD63]'
-                : 'text-[#645D52] hover:bg-black/5 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:bg-white/5 dark:hover:text-[#EFE9DC]'
+                ? 'bg-accent/12 text-accent'
+                : 'text-ink-muted hover:bg-black/5 hover:text-ink dark:hover:bg-white/5'
             }`}
           >
             <Bookmark
@@ -523,7 +523,7 @@ export function VerseCard({
       {/* Bilingual Verse Body — stacked on mobile, side-by-side on md+ */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
         <div
-          className={`verse-scale leading-relaxed text-[#1C1915] dark:text-[#EFE9DC] ${fontClass} ${
+          className={`verse-scale leading-relaxed text-ink ${fontClass} ${
             settings.simpleMode ? 'text-[1.1em]' : ''
           }`}
         >
@@ -531,7 +531,7 @@ export function VerseCard({
             <div className="space-y-1.5">
               {splitEasyClauses(verse.en).map((clause, idx) => (
                 <p key={idx} className="leading-relaxed">
-                  <span className="mr-1.5 text-[#7A5622] dark:text-[#D4AD63]">•</span>
+                  <span className="mr-1.5 text-accent">•</span>
                   {renderEnWithGlossaryAndHighlights(clause, enTokens, onSelectGlossaryTerm)}
                 </p>
               ))}
@@ -548,7 +548,7 @@ export function VerseCard({
           dir="rtl"
           className="border-t border-dashed border-black/10 pt-3 md:border-t-0 md:pt-0 dark:border-white/10"
         >
-          <p className="font-hebrew verse-scale-he text-right text-[#1C1915] dark:text-[#F5EFE2]">
+          <p className="font-hebrew verse-scale-he text-right text-ink">
             {highlightText(
               settings.cantillation ? verse.he : stripCantillation(verse.he),
               heTokens,
@@ -558,7 +558,7 @@ export function VerseCard({
           {settings.translit && verse.he && (
             <p
               dir="ltr"
-              className="mt-2 text-left text-xs leading-relaxed text-[#645D52] italic dark:text-[#A99F8C]"
+              className="mt-2 text-left text-xs leading-relaxed text-ink-muted italic"
             >
               {transliterateHebrew(verse.he)}
             </p>
@@ -571,14 +571,14 @@ export function VerseCard({
         <div
           data-note-area
           onClick={(e) => e.stopPropagation()}
-          className="no-print mt-4 rounded-xl border border-[#DFD8CA] bg-[#FAF6EC] p-3.5 dark:border-[#3A3326] dark:bg-[#231E15]"
+          className="no-print mt-4 rounded-xl border border-line-strong bg-surface-alt p-3.5"
         >
           {noteOpen ? (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor={`note-${verse.bi}-${verse.ch}-${verse.vs}`}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-[#7A5622] dark:text-[#D4AD63]"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-accent"
                 >
                   <StickyNote className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
@@ -588,7 +588,7 @@ export function VerseCard({
                     </span>
                   </span>
                 </label>
-                <span className="text-[11px] text-[#645D52] dark:text-[#A99F8C]">
+                <span className="text-[11px] text-ink-muted">
                   Stored on this device
                 </span>
               </div>
@@ -611,7 +611,7 @@ export function VerseCard({
                   }
                 }}
                 placeholder="Write a private reflection or study note for this verse…"
-                className="w-full rounded-xl border border-[#DFD8CA] bg-white px-3 py-2 text-sm leading-relaxed text-[#1C1915] placeholder:text-[#8A8172] focus:border-[#7A5622] focus:outline-none dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:placeholder:text-[#7D7362] dark:focus:border-[#D4AD63]"
+                className="w-full rounded-xl border border-line-strong bg-accent-fg px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -622,7 +622,7 @@ export function VerseCard({
                       onSaveNote(book, verse, noteDraft);
                       setNoteOpen(false);
                     }}
-                    className="min-h-[40px] rounded-xl bg-[#7A5622] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#644519] dark:bg-[#D4AD63] dark:text-[#19140A] dark:hover:bg-[#E0BE7B]"
+                    className="min-h-[40px] rounded-xl bg-accent px-3.5 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
                   >
                     Save note
                   </button>
@@ -632,7 +632,7 @@ export function VerseCard({
                       setNoteDraft(note?.text || '');
                       setNoteOpen(false);
                     }}
-                    className="min-h-[40px] rounded-xl border border-[#E6E1D6] bg-white px-3 text-xs font-medium text-[#645D52] hover:text-[#1C1915] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]"
+                    className="min-h-[40px] rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink-muted hover:text-ink"
                   >
                     Cancel
                   </button>
@@ -656,7 +656,7 @@ export function VerseCard({
           ) : note ? (
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#7A5622] dark:text-[#D4AD63]">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-accent">
                   <StickyNote className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     Private note ·{' '}
@@ -672,13 +672,13 @@ export function VerseCard({
                     setNoteOpen(true);
                   }}
                   aria-label="Edit private note"
-                  className="flex min-h-[34px] items-center gap-1 rounded-lg px-2 text-xs font-medium text-[#645D52] hover:bg-black/5 hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:bg-white/5 dark:hover:text-[#EFE9DC]"
+                  className="flex min-h-[34px] items-center gap-1 rounded-lg px-2 text-xs font-medium text-ink-muted hover:bg-black/5 hover:text-ink dark:hover:bg-white/5"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   <span>Edit</span>
                 </button>
               </div>
-              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[#1C1915] dark:text-[#EFE9DC]">
+              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-ink">
                 {note.text}
               </p>
             </div>
@@ -692,7 +692,7 @@ export function VerseCard({
           <button
             type="button"
             onClick={() => setRashiExpanded((x) => !x)}
-            className="flex w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-[#645D52] dark:text-[#A99F8C]"
+            className="flex w-full items-center justify-between text-left text-xs font-semibold tracking-wide text-ink-muted"
           >
             <span>
               Rashi Commentary ·{' '}
@@ -708,7 +708,7 @@ export function VerseCard({
           </button>
 
           {rashiExpanded && (
-            <div className="mt-2.5 grid grid-cols-1 gap-3 text-sm leading-relaxed text-[#464037] md:grid-cols-2 md:gap-5 dark:text-[#CFC6B4]">
+            <div className="mt-2.5 grid grid-cols-1 gap-3 text-sm leading-relaxed text-ink-2 md:grid-cols-2 md:gap-5">
               {verse.re && (
                 <div className={fontClass}>
                   {highlightText(verse.re, enTokens, false)}
@@ -730,7 +730,7 @@ export function VerseCard({
 
       {/* Cross-References */}
       {showXrefs && xrefs && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-xs text-[#645D52] dark:text-[#A99F8C]">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-xs text-ink-muted">
           <span className="font-medium">Related:</span>
           {xrefs.map((r, i) => {
             const targetBook = books[r[0]];
@@ -742,7 +742,7 @@ export function VerseCard({
                 key={`${r[0]}-${r[1]}-${r[2]}-${i}`}
                 type="button"
                 onClick={() => onOpenChapter(targetBook.name, r[1], r[2])}
-                className="min-h-[32px] font-medium text-[#7A5622] underline decoration-dotted underline-offset-4 hover:text-[#5B3E15] dark:text-[#D4AD63] dark:hover:text-[#EAD095]"
+                className="min-h-[32px] font-medium text-accent underline decoration-dotted underline-offset-4 hover:text-accent-hover"
               >
                 {label}
               </button>

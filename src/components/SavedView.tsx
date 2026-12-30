@@ -160,27 +160,27 @@ export function SavedView({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-3 rounded-2xl border border-[#E6E1D6] bg-white p-4 sm:p-5 dark:border-[#332E24] dark:bg-[#1D1A14]">
+      <div className="space-y-3 rounded-2xl border border-line bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-xl font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+            <h1 className="font-display text-xl font-semibold text-ink">
               {activeTab === 'bookmarks' ? (
                 <>
                   Saved Verses ·{' '}
-                  <span lang="he" className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]">
+                  <span lang="he" className="font-hebrew font-normal text-ink-muted">
                     סימניות
                   </span>
                 </>
               ) : (
                 <>
                   Private Notes ·{' '}
-                  <span lang="he" className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]">
+                  <span lang="he" className="font-hebrew font-normal text-ink-muted">
                     הערות
                   </span>
                 </>
               )}
             </h1>
-            <p className="mt-0.5 text-xs text-[#645D52] dark:text-[#A99F8C]">
+            <p className="mt-0.5 text-xs text-ink-muted">
               {activeTab === 'bookmarks' ? (
                 <>
                   <span className="tabular-nums">{sortedBookmarkKeys.length}</span> saved verse
@@ -211,7 +211,7 @@ export function SavedView({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-medium text-[#1C1915] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+              className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 text-xs font-medium text-ink hover:border-accent"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>Import</span>
@@ -221,7 +221,7 @@ export function SavedView({
               <button
                 type="button"
                 onClick={handleExport}
-                className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] px-3 text-xs font-medium text-[#1C1915] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#14120E] dark:text-[#EFE9DC] dark:hover:border-[#D4AD63]"
+                className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 text-xs font-medium text-ink hover:border-accent"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export</span>
@@ -245,7 +245,7 @@ export function SavedView({
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="min-h-[40px] rounded-xl border border-[#E6E1D6] px-2.5 text-xs font-medium text-[#645D52] dark:border-[#332E24] dark:text-[#A99F8C]"
+                    className="min-h-[40px] rounded-xl border border-line px-2.5 text-xs font-medium text-ink-muted"
                   >
                     Cancel
                   </button>
@@ -254,7 +254,7 @@ export function SavedView({
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E6E1D6] bg-white px-3 text-xs font-medium text-[#A33333] hover:border-[#A33333] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#E08080]"
+                  className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-[#A33333] hover:border-[#A33333] dark:text-[#E08080]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Clear</span>
@@ -267,7 +267,7 @@ export function SavedView({
         <div
           role="tablist"
           aria-label="Saved sections"
-          className="inline-flex items-center gap-1 rounded-xl bg-[#F2EDE2] p-1 dark:bg-[#27231B]"
+          className="inline-flex items-center gap-1 rounded-xl bg-surface-muted p-1"
         >
           <button
             type="button"
@@ -281,17 +281,17 @@ export function SavedView({
             }}
             className={`flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors ${
               activeTab === 'bookmarks'
-                ? 'bg-white text-[#1C1915] shadow-xs dark:bg-[#1D1A14] dark:text-[#EFE9DC]'
-                : 'text-[#645D52] hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]'
+                ? 'bg-surface text-ink shadow-xs'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
-            <Bookmark className="h-3.5 w-3.5 text-[#7A5622] dark:text-[#D4AD63]" aria-hidden="true" />
+            <Bookmark className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>Bookmarks</span>
             <span
               className={`tabular-nums text-[11px] ${
                 activeTab === 'bookmarks'
-                  ? 'text-[#7A5622] dark:text-[#D4AD63]'
-                  : 'text-[#8A8172] dark:text-[#7D7362]'
+                  ? 'text-accent'
+                  : 'text-ink-subtle'
               }`}
             >
               {sortedBookmarkKeys.length}
@@ -310,17 +310,17 @@ export function SavedView({
             }}
             className={`flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition-colors ${
               activeTab === 'notes'
-                ? 'bg-white text-[#1C1915] shadow-xs dark:bg-[#1D1A14] dark:text-[#EFE9DC]'
-                : 'text-[#645D52] hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]'
+                ? 'bg-surface text-ink shadow-xs'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
-            <StickyNote className="h-3.5 w-3.5 text-[#7A5622] dark:text-[#D4AD63]" aria-hidden="true" />
+            <StickyNote className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>Notes</span>
             <span
               className={`tabular-nums text-[11px] ${
                 activeTab === 'notes'
-                  ? 'text-[#7A5622] dark:text-[#D4AD63]'
-                  : 'text-[#8A8172] dark:text-[#7D7362]'
+                  ? 'text-accent'
+                  : 'text-ink-subtle'
               }`}
             >
               {sortedNoteKeys.length}
@@ -336,12 +336,12 @@ export function SavedView({
           aria-labelledby="tab-saved-bookmarks"
         >
           {sortedBookmarkKeys.length === 0 ? (
-            <div className="rounded-2xl border border-[#E6E1D6] bg-white p-10 text-center dark:border-[#332E24] dark:bg-[#1D1A14]">
-              <Bookmark className="mx-auto h-8 w-8 text-[#A99F8C]" aria-hidden="true" />
-              <p className="mt-3 font-display text-lg font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+            <div className="rounded-2xl border border-line bg-surface p-10 text-center">
+              <Bookmark className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
+              <p className="mt-3 font-display text-lg font-semibold text-ink">
                 No bookmarks yet · אין סימניות
               </p>
-              <p className="mx-auto mt-1 max-w-sm text-sm text-[#645D52] dark:text-[#A99F8C]">
+              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
                 Tap the bookmark icon on any verse to save it here for quick review.
               </p>
             </div>
@@ -350,7 +350,7 @@ export function SavedView({
               {[1, 2].map((n) => (
                 <div
                   key={n}
-                  className="h-28 animate-pulse rounded-2xl border border-[#E6E1D6] bg-white dark:border-[#332E24] dark:bg-[#1D1A14]"
+                  className="h-28 animate-pulse rounded-2xl border border-line bg-surface"
                 />
               ))}
             </div>
@@ -393,12 +393,12 @@ export function SavedView({
           aria-labelledby="tab-saved-notes"
         >
           {sortedNoteKeys.length === 0 ? (
-            <div className="rounded-2xl border border-[#E6E1D6] bg-white p-10 text-center dark:border-[#332E24] dark:bg-[#1D1A14]">
-              <StickyNote className="mx-auto h-8 w-8 text-[#A99F8C]" aria-hidden="true" />
-              <p className="mt-3 font-display text-lg font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+            <div className="rounded-2xl border border-line bg-surface p-10 text-center">
+              <StickyNote className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden="true" />
+              <p className="mt-3 font-display text-lg font-semibold text-ink">
                 No private notes yet · אין הערות
               </p>
-              <p className="mx-auto mt-1 max-w-sm text-sm text-[#645D52] dark:text-[#A99F8C]">
+              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
                 Tap the note icon on any verse while reading or searching to save a private reflection here.
               </p>
             </div>
@@ -407,7 +407,7 @@ export function SavedView({
               {[1, 2].map((n) => (
                 <div
                   key={n}
-                  className="h-28 animate-pulse rounded-2xl border border-[#E6E1D6] bg-white dark:border-[#332E24] dark:bg-[#1D1A14]"
+                  className="h-28 animate-pulse rounded-2xl border border-line bg-surface"
                 />
               ))}
             </div>

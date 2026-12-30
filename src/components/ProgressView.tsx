@@ -61,15 +61,15 @@ export function ProgressView({
       <div className="space-y-5 lg:col-span-5">
         {/* Mobile-First 2-Column Metric Summary Cards */}
         <section aria-label="Reading progress summary" className="grid grid-cols-2 gap-3">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E1D6] bg-white p-4 dark:border-[#332E24] dark:bg-[#1D1A14]">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-[#645D52] dark:text-[#A99F8C]">
+              <p className="text-xs font-medium text-ink-muted">
                 Chapters read
               </p>
-              <p className="tabular-nums mt-1 font-display text-2xl font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+              <p className="tabular-nums mt-1 font-display text-2xl font-semibold text-ink">
                 {stats.done}
               </p>
-              <p className="tabular-nums text-[11px] text-[#645D52] dark:text-[#A99F8C]">
+              <p className="tabular-nums text-[11px] text-ink-muted">
                 of {stats.total} total
               </p>
             </div>
@@ -81,7 +81,7 @@ export function ProgressView({
                   r={ringRadius}
                   fill="none"
                   strokeWidth="5"
-                  className="stroke-[#ECE6DA] dark:stroke-[#2C271E]"
+                  className="stroke-surface-muted"
                 />
                 <circle
                   cx="30"
@@ -92,33 +92,33 @@ export function ProgressView({
                   strokeLinecap="round"
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={ringDashOffset}
-                  className="stroke-[#7A5622] transition-all duration-300 dark:stroke-[#D4AD63]"
+                  className="stroke-accent transition-all duration-300"
                 />
               </svg>
-              <span className="tabular-nums absolute text-xs font-bold text-[#1C1915] dark:text-[#EFE9DC]">
+              <span className="tabular-nums absolute text-xs font-bold text-ink">
                 {overallPct}%
               </span>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-[#E6E1D6] bg-white p-4 dark:border-[#332E24] dark:bg-[#1D1A14]">
+          <div className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[#645D52] dark:text-[#A99F8C]">
+              <p className="text-xs font-medium text-ink-muted">
                 Daily streak
               </p>
               <Flame
-                className="h-4 w-4 text-[#7A5622] dark:text-[#D4AD63]"
+                className="h-4 w-4 text-accent"
                 aria-hidden="true"
               />
             </div>
             <div className="mt-1">
-              <p className="tabular-nums font-display text-2xl font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+              <p className="tabular-nums font-display text-2xl font-semibold text-ink">
                 {streak}{' '}
-                <span className="font-sans text-xs font-medium text-[#645D52] dark:text-[#A99F8C]">
+                <span className="font-sans text-xs font-medium text-ink-muted">
                   {streak === 1 ? 'day' : 'days'}
                 </span>
               </p>
-              <p className="mt-0.5 text-[11px] text-[#645D52] dark:text-[#A99F8C]">
+              <p className="mt-0.5 text-[11px] text-ink-muted">
                 Mark chapters read to log
               </p>
             </div>
@@ -128,38 +128,38 @@ export function ProgressView({
         {/* Reading Plans Card */}
         <section
           aria-label="Reading plans"
-          className="rounded-2xl border border-[#E6E1D6] bg-white p-5 dark:border-[#332E24] dark:bg-[#1D1A14]"
+          className="rounded-2xl border border-line bg-surface p-5"
         >
-          <h2 className="font-display text-lg font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+          <h2 className="font-display text-lg font-semibold text-ink">
             Reading Plans ·{' '}
-            <span lang="he" className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]">
+            <span lang="he" className="font-hebrew font-normal text-ink-muted">
               תוכנית קריאה
             </span>
           </h2>
 
           {!activePlan ? (
             <div className="mt-2 space-y-3">
-              <p className="text-xs text-[#645D52] dark:text-[#A99F8C]">
+              <p className="text-xs text-ink-muted">
                 Follow a guided path — days complete automatically when chapters are marked read.
               </p>
-              <div className="divide-y divide-[#F0ECE2] dark:divide-[#2B261D]">
+              <div className="divide-y divide-divider">
                 {plans.map((plan) => (
                   <div
                     key={plan.id}
                     className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                      <p className="text-sm font-semibold text-ink">
                         {plan.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#645D52] dark:text-[#A99F8C]">
+                      <p className="mt-0.5 text-xs text-ink-muted">
                         {plan.desc} · <span className="tabular-nums">{plan.days.length}</span> days
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onStartPlan(plan.id)}
-                      className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[#7A5622] px-4 text-xs font-semibold text-white transition-transform active:scale-95 hover:bg-[#644519] dark:bg-[#D4AD63] dark:text-[#19140A] dark:hover:bg-[#E0BE7B]"
+                      className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-semibold text-accent-fg transition-transform active:scale-95 hover:bg-accent-hover"
                     >
                       <Play className="h-3 w-3 fill-current" />
                       <span>Start</span>
@@ -179,8 +179,8 @@ export function ProgressView({
 
               return (
                 <div className="mt-3 space-y-3">
-                  <div className="flex items-center justify-between text-xs text-[#645D52] dark:text-[#A99F8C]">
-                    <span className="font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                  <div className="flex items-center justify-between text-xs text-ink-muted">
+                    <span className="font-semibold text-ink">
                       {activePlan.name}
                     </span>
                     <span className="tabular-nums">
@@ -188,16 +188,16 @@ export function ProgressView({
                     </span>
                   </div>
 
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECE6DA] dark:bg-[#2C271E]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
                     <div
-                      className="h-full rounded-full bg-[#7A5622] dark:bg-[#D4AD63]"
+                      className="h-full rounded-full bg-accent"
                       style={{ width: `${planPct}%` }}
                     />
                   </div>
 
-                  <div className="rounded-xl border border-[#ECE6DA] bg-[#FAF8F3] p-3.5 dark:border-[#2E2920] dark:bg-[#14120E]">
-                    <p className="text-xs text-[#645D52] dark:text-[#A99F8C]">Today&apos;s reading</p>
-                    <p className="mt-0.5 text-sm font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+                  <div className="rounded-xl border border-surface-muted bg-canvas p-3.5">
+                    <p className="text-xs text-ink-muted">Today&apos;s reading</p>
+                    <p className="mt-0.5 text-sm font-semibold text-ink">
                       {todayReadings
                         .map((r) => {
                           const b = findBook(meta.books, r.book);
@@ -212,7 +212,7 @@ export function ProgressView({
                           onClick={() =>
                             onOpenChapter(todayReadings[0].book, todayReadings[0].ch)
                           }
-                          className="min-h-[44px] flex-1 rounded-xl bg-[#7A5622] px-4 text-xs font-semibold text-white transition-transform active:scale-[0.98] hover:bg-[#644519] sm:flex-none dark:bg-[#D4AD63] dark:text-[#19140A]"
+                          className="min-h-[44px] flex-1 rounded-xl bg-accent px-4 text-xs font-semibold text-accent-fg transition-transform active:scale-[0.98] hover:bg-accent-hover sm:flex-none"
                         >
                           Open today&apos;s reading
                         </button>
@@ -220,7 +220,7 @@ export function ProgressView({
                       <button
                         type="button"
                         onClick={onStopPlan}
-                        className="flex min-h-[44px] items-center gap-1 rounded-xl border border-[#E6E1D6] bg-white px-3.5 text-xs font-medium text-[#645D52] transition-transform active:scale-95 hover:text-[#1C1915] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#A99F8C]"
+                        className="flex min-h-[44px] items-center gap-1 rounded-xl border border-line bg-surface px-3.5 text-xs font-medium text-ink-muted transition-transform active:scale-95 hover:text-ink"
                       >
                         <Square className="h-3 w-3" />
                         <span>Stop plan</span>
@@ -247,8 +247,8 @@ export function ProgressView({
                             dayDone
                               ? 'border-[#2F6F4E] bg-[#2F6F4E]/10 text-[#2F6F4E] dark:border-[#6EE7B7]/40 dark:bg-[#2F6F4E]/25 dark:text-[#6EE7B7]'
                               : isToday
-                              ? 'border-[#7A5622] bg-[#7A5622]/10 font-semibold text-[#7A5622] dark:border-[#D4AD63] dark:bg-[#D4AD63]/15 dark:text-[#D4AD63]'
-                              : 'border-[#E6E1D6] bg-white text-[#645D52] hover:border-[#7A5622] dark:border-[#332E24] dark:bg-[#1D1A14] dark:text-[#A99F8C]'
+                              ? 'border-accent bg-accent/10 font-semibold text-accent'
+                              : 'border-line bg-surface text-ink-muted hover:border-accent'
                           }`}
                         >
                           <span>D{i + 1}</span>
@@ -267,17 +267,17 @@ export function ProgressView({
       {/* Right Column: All 39 Books Breakdown with Section Filter */}
       <section
         aria-label="Progress by book"
-        className="rounded-2xl border border-[#E6E1D6] bg-white p-5 lg:col-span-7 dark:border-[#332E24] dark:bg-[#1D1A14]"
+        className="rounded-2xl border border-line bg-surface p-5 lg:col-span-7"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
-          <h2 className="font-display text-lg font-semibold text-[#1C1915] dark:text-[#EFE9DC]">
+          <h2 className="font-display text-lg font-semibold text-ink">
             Books of the Tanach
           </h2>
 
           <div
             role="tablist"
             aria-label="Filter books by section"
-            className="no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-[#F2EDE2] p-1 dark:bg-[#27231B]"
+            className="no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-surface-muted p-1"
           >
             {(
               [
@@ -297,8 +297,8 @@ export function ProgressView({
                   onClick={() => setBookSection(sec.id)}
                   className={`min-h-[36px] shrink-0 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                     active
-                      ? 'bg-white text-[#1C1915] shadow-xs dark:bg-[#1D1A14] dark:text-[#EFE9DC]'
-                      : 'text-[#645D52] hover:text-[#1C1915] dark:text-[#A99F8C] dark:hover:text-[#EFE9DC]'
+                      ? 'bg-surface text-ink shadow-xs'
+                      : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   {sec.label}
@@ -308,7 +308,7 @@ export function ProgressView({
           </div>
         </div>
 
-        <div className="divide-y divide-[#F0ECE2] dark:divide-[#2B261D]">
+        <div className="divide-y divide-divider">
           {visibleBooks.map(({ book, done }) => {
             const p = book.chapters ? Math.round((done / book.chapters) * 100) : 0;
             return (
@@ -316,32 +316,32 @@ export function ProgressView({
                 key={book.bi}
                 type="button"
                 onClick={() => onOpenChapter(book.name, 1)}
-                className="flex min-h-[56px] w-full items-center justify-between gap-3 py-2.5 text-left transition-colors active:bg-[#FAF8F3] hover:bg-[#FAF8F3] dark:active:bg-[#16130E] dark:hover:bg-[#16130E]"
+                className="flex min-h-[56px] w-full items-center justify-between gap-3 py-2.5 text-left transition-colors active:bg-canvas hover:bg-canvas"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2 text-sm">
-                    <span className="truncate font-medium text-[#1C1915] dark:text-[#EFE9DC]">
+                    <span className="truncate font-medium text-ink">
                       {shortOf(book)}{' '}
                       <span
                         lang="he"
-                        className="font-hebrew font-normal text-[#645D52] dark:text-[#A99F8C]"
+                        className="font-hebrew font-normal text-ink-muted"
                       >
                         · {book.hebrew}
                       </span>
                     </span>
-                    <span className="tabular-nums shrink-0 text-xs font-medium text-[#645D52] dark:text-[#A99F8C]">
+                    <span className="tabular-nums shrink-0 text-xs font-medium text-ink-muted">
                       {done}/{book.chapters}
                     </span>
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#ECE6DA] dark:bg-[#2C271E]">
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
                     <div
-                      className="h-full rounded-full bg-[#7A5622] transition-all duration-300 dark:bg-[#D4AD63]"
+                      className="h-full rounded-full bg-accent transition-all duration-300"
                       style={{ width: `${p}%` }}
                     />
                   </div>
                 </div>
                 <ChevronRight
-                  className="h-4 w-4 shrink-0 text-[#A99F8C]"
+                  className="h-4 w-4 shrink-0 text-ink-subtle"
                   aria-hidden="true"
                 />
               </button>
